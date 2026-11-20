@@ -1,0 +1,1882 @@
+<!doctype html>
+<!-- © 2026 Applis Malines. Tous droits réservés. Copie et republication interdites sans autorisation écrite. -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shadow Badminton</title>
+<meta name="description" content="Entraînement au shadow badminton : les zones du terrain s'allument, tu te déplaces. Suivi du cordage de tes raquettes.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d1719">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Shadow">
+<style>
+/* Polices en local (licence OFL, voir polices/OFL-barlow.txt) : hors ligne et sans appel à Google */
+@font-face{font-family:"Barlow";font-style:normal;font-weight:400;font-display:swap;src:url("polices/barlow-400.woff2") format("woff2")}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:500;font-display:swap;src:url("polices/barlow-500.woff2") format("woff2")}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:600;font-display:swap;src:url("polices/barlow-600.woff2") format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:600;font-display:swap;src:url("polices/barlow-condensed-600.woff2") format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:800;font-display:swap;src:url("polices/barlow-condensed-800.woff2") format("woff2")}
+/* Layout : écran unique de gymnase — compteurs en haut, terrain au centre (filet en haut), commandes en bas ; panneaux plein écran pour programmes, historique, réglages, version Pro, mode couleurs. Thème sombre unique, lisible de loin. */
+:root{
+  --bg:#0d1719;
+  --court:#1f6b52;
+  --line:#f2f5ee;
+  --lit:#ffd23f;
+  --lit-ink:#1b1606;
+  --ink:#eef3ef;
+  --muted:#93aba3;
+  --panel:#13252a;
+  --panel-2:#1a3036;
+  --edge:#2a4148;
+  --feint:#ff7a59;
+  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+html,body{height:100%;margin:0}
+body{
+  background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;overflow:hidden;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0;
+  -webkit-tap-highlight-color:transparent;
+}
+#app{height:100%;box-sizing:border-box;display:grid;gap:6px;padding-block:6px;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"hud" "stage" "foot"}
+@media (orientation:landscape) and (max-height:600px){
+  #app{grid-template-columns:minmax(0,1fr) minmax(220px,34%);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"stage hud" "stage foot"}
+}
+.hud{grid-area:hud;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.stat{display:flex;flex-direction:column;line-height:1}
+.stat .k{font-size:10.5px;text-transform:uppercase;letter-spacing:.11em;color:var(--muted)}
+.stat .v{font-family:var(--display);font-weight:800;font-size:22px;font-variant-numeric:tabular-nums}
+.spacer{flex:1}
+button{font:600 15px var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:10px 16px;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--lit);outline-offset:2px}
+button.primary{background:var(--lit);color:var(--lit-ink);border-color:var(--lit);font-weight:700}
+button.ghost{background:transparent}
+.badge{font:800 13px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;padding:7px 10px;border-radius:999px;border:1.5px solid var(--lit);color:var(--lit);background:transparent}
+.badge.on{background:var(--lit);color:var(--lit-ink)}
+.stage{grid-area:stage;position:relative;min-height:0;cursor:pointer}
+#court{width:100%;height:100%;display:block}
+.count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-family:var(--display);font-weight:800;font-size:clamp(90px,30vmin,240px);color:var(--lit);text-shadow:0 4px 30px rgba(0,0,0,.6)}
+.toast{position:absolute;left:50%;top:14%;transform:translateX(-50%);pointer-events:none;font:800 clamp(26px,8vw,52px)/1 var(--display);text-transform:uppercase;letter-spacing:.03em;background:var(--lit);color:var(--lit-ink);padding:10px 18px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.5);white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+.foot{grid-area:foot;display:flex;flex-direction:column;gap:8px}
+#zoneLabel{font-family:var(--display);font-weight:800;text-transform:uppercase;letter-spacing:.04em;font-size:clamp(18px,4.5vw,28px);line-height:1.05;text-align:center;color:var(--muted);text-wrap:balance}
+#app.live #zoneLabel{display:none}
+.bubbles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bubble{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:var(--panel);border:1px solid var(--edge);min-width:0}
+.bubble i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--lit);color:var(--lit-ink);font:800 15px/1 var(--display);font-style:normal}
+.bubble.streak i{background:var(--feint)}
+.bubble div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.bubble b{font:800 21px/1 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bubble span{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#notifStatus{min-height:1em;font-size:13px}
+.bar{height:6px;background:var(--panel);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--lit)}
+.controls,.nav{display:flex;gap:8px}
+.controls button{flex:1;padding-block:14px;font-size:17px}
+.nav{gap:4px}
+.nav button{flex:1 1 auto;min-width:0;min-height:44px;padding:6px 2px;font:600 15px/1.1 var(--display);letter-spacing:.01em;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav button.dot::after{content:"";position:absolute;top:4px;right:4px;width:10px;height:10px;border-radius:50%;background:var(--lit);box-shadow:0 0 0 2px var(--panel)}
+
+/* SVG terrain */
+.surface{fill:var(--court)}
+.ln{stroke:var(--line);stroke-width:.06;fill:none}
+.ln.faint{stroke-opacity:.35}
+.net{fill:var(--line);fill-opacity:.18}
+.netTop{stroke:var(--line);stroke-width:.07}
+.zone rect{fill:var(--lit);fill-opacity:0;stroke:var(--line);stroke-opacity:.22;stroke-width:.03;stroke-dasharray:.12 .1;transition:fill-opacity .12s}
+.zone text{fill:var(--line);fill-opacity:.5;font-family:var(--display);font-weight:600;font-size:.42px;text-anchor:middle;dominant-baseline:middle;text-transform:uppercase}
+.zone.on rect{fill-opacity:.95}
+.zone.feint rect{fill:var(--feint);fill-opacity:.9}
+.zone.on text,.zone.feint text{fill:var(--lit-ink);fill-opacity:1;font-weight:800}
+.zone.off rect{stroke-opacity:.08}
+.zone.off text{fill-opacity:.15}
+.base circle{fill:none;stroke:var(--line);stroke-opacity:.5;stroke-width:.04;stroke-dasharray:.1 .08}
+.base.on circle{fill:var(--line);fill-opacity:.9;stroke-opacity:1;stroke-dasharray:none}
+.base text{fill:var(--line);fill-opacity:.5;font:600 .26px var(--body);text-anchor:middle;dominant-baseline:middle}
+.base.on text{fill:var(--lit-ink);fill-opacity:1}
+.manual .zone{cursor:pointer}
+
+/* Panneaux */
+.sheetWrap{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;
+  padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.sheet{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.sheetHead{display:flex;align-items:center;gap:10px;position:sticky;top:calc(-16px - env(safe-area-inset-top,0px));background:var(--bg);padding-block:8px;z-index:2}
+.sheetHead h2{flex:1;font:800 30px/1 var(--display);text-transform:uppercase;letter-spacing:.03em;margin:0}
+.sheet h3{font:800 18px/1 var(--display);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:10px 0 0;display:flex;gap:8px;align-items:center}
+.sheet p{margin:0;color:var(--muted);line-height:1.45}
+.pro{font:800 11px/1 var(--display);letter-spacing:.1em;color:var(--lit-ink);background:var(--lit);padding:3px 6px;border-radius:5px}
+.field{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}
+.field label{font-weight:600}
+.field small{grid-column:1/-1;color:var(--muted);font-size:13px;line-height:1.4}
+.field output{font:800 22px var(--display);font-variant-numeric:tabular-nums}
+.field input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--lit)}
+.field input[type=text]{grid-column:1/-1}
+#voiceName{grid-column:1/-1;width:100%;min-height:44px}
+input[type=number],input[type=text],select{font:600 16px var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--edge);border-radius:8px;padding:8px 10px;width:96px;min-width:0}
+input[type=text]{width:100%}
+select{width:auto;max-width:100%}
+.pair{display:flex;gap:8px;align-items:center}
+.checks{display:flex;flex-direction:column;gap:12px}
+.checks label{display:flex;gap:10px;align-items:center;font-weight:500}
+.checks input{width:20px;height:20px;accent-color:var(--lit);flex:none}
+[data-pro]{position:relative}
+.locked{opacity:.5}
+.locked::after{content:"";position:absolute;inset:0;cursor:pointer}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row button{flex:1;padding-block:14px}
+
+/* Programmes */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px}
+.card{text-align:left;display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:12px;background:var(--panel);border:1px solid var(--edge)}
+.card.cur{border-color:var(--lit);box-shadow:inset 0 0 0 1px var(--lit)}
+.card b{font:800 21px/1 var(--display);text-transform:uppercase;letter-spacing:.02em;display:flex;gap:8px;align-items:center}
+.card span{color:var(--muted);font-weight:500;font-size:14px;line-height:1.35}
+.card em{font-style:normal;font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums}
+.mine{display:flex;flex-direction:column;gap:8px}
+.mineRow{display:flex;gap:8px;align-items:center;padding:10px 12px;background:var(--panel);border:1px solid var(--edge);border-radius:10px}
+.mineRow span{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mineRow button{padding:7px 12px;font-size:14px}
+
+/* Historique */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (max-width:420px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--panel);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.kpi b{font:800 26px/1 var(--display);font-variant-numeric:tabular-nums}
+.kpi span{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.chart{background:var(--panel);border-radius:10px;padding:10px}
+.chart svg{width:100%;height:auto;display:block}
+.chart .barR{fill:var(--lit)}
+.chart .grid{stroke:var(--edge);stroke-width:1}
+.chart text{fill:var(--muted);font:500 11px var(--body)}
+.hist{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.hist th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;padding:6px 6px;border-bottom:1px solid var(--edge)}
+.hist td{padding:8px 6px;border-bottom:1px solid var(--panel-2);font-size:14px}
+.hist td.n,.hist th.n{text-align:right}
+.tableBox{overflow-x:auto}
+.lockNote{padding:12px 14px;border:1px dashed var(--lit);border-radius:10px;color:var(--ink)}
+
+[hidden]{display:none!important}
+/* Couleurs */
+.cpal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cchip{display:flex;align-items:center;gap:8px;padding:10px;text-align:left;min-width:0}
+.cchip i{width:22px;height:22px;border-radius:5px;flex:none;border:1px solid rgba(255,255,255,.25)}
+.cchip[aria-pressed=true]{border-color:var(--lit);box-shadow:inset 0 0 0 1px var(--lit)}
+.promo{display:flex;flex-direction:column;gap:8px;padding:14px;border:1px dashed var(--lit);border-radius:12px}
+.promo b{font:800 19px/1.1 var(--display);text-transform:uppercase;letter-spacing:.02em}
+.promo span{color:var(--muted);line-height:1.4}
+a.btnLink{display:block;flex:1;text-align:center;text-decoration:none;font:700 15px var(--body);border-radius:10px;padding:14px 16px;background:var(--lit);color:var(--lit-ink);border:1px solid var(--lit)}
+a.btnLink.ghost{background:transparent;color:var(--ink);border-color:var(--edge)}
+#colorRun{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;user-select:none;-webkit-user-select:none;background:#05080f;color:#fff;touch-action:manipulation;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+.cBig{font:800 min(34vw,30vh)/.9 var(--display);text-transform:uppercase;text-align:center;overflow-wrap:anywhere}
+.cBig.cName{font-size:min(18vw,16vh)}
+.cCount{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));font:800 26px var(--display);opacity:.7;font-variant-numeric:tabular-nums}
+.cSub{font:600 min(7vw,5vh) var(--display);letter-spacing:.12em;text-transform:uppercase;opacity:.6}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.cHint{position:absolute;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;font-size:14px;opacity:.6}
+.cEnd{display:flex;flex-direction:column;gap:12px;width:min(440px,100%)}
+.cEnd h2{font:800 34px/1 var(--display);text-transform:uppercase;margin:0}
+.cEnd p{margin:0;color:var(--muted);line-height:1.45}
+
+/* Version Pro */
+.feat{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none}
+.feat li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:2px 10px}
+.feat li i{grid-row:span 2;font:800 22px/1 var(--display);color:var(--lit);font-style:normal}
+.feat li b{font:800 19px/1.1 var(--display);text-transform:uppercase;letter-spacing:.02em}
+.feat li span{color:var(--muted);line-height:1.4}
+#buyMsg{min-height:1.2em;color:var(--ink)}
+#buyBtn{width:100%;min-height:52px;font-size:17px;border-radius:12px}
+.buyNote{margin:6px 0 0;color:var(--muted);font-size:13px;line-height:1.4;text-align:center}
+
+/* Mes raquettes */
+.rkWrap{display:flex;flex-direction:column;gap:12px}
+.rk{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.rk.due{border-color:var(--feint)}
+.rkTop{display:flex;align-items:flex-start;gap:10px}
+.rkTop b{flex:1;min-width:0;font:800 22px/1.1 var(--display);text-transform:uppercase;letter-spacing:.02em;overflow-wrap:anywhere}
+.pill{flex:none;font:800 13px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;border-radius:999px;border:1.5px solid var(--edge);color:var(--ink)}
+.pill.soon{border-color:var(--lit);color:var(--lit)}
+.pill.due{border-color:var(--feint);background:var(--feint);color:#1d0b05}
+.sheet .rk p{color:var(--ink)}
+.sheet .rk p.rkStr{color:var(--muted)}
+.rkBar{height:8px;background:var(--panel-2);border-radius:4px;overflow:hidden}
+.rkBar i{display:block;height:100%;background:#5BA45F}
+.rk.soon .rkBar i{background:var(--lit)}
+.rk.due .rkBar i{background:var(--feint)}
+.rkCount{font-variant-numeric:tabular-nums;font-weight:600}
+.rkPlus{display:flex;gap:8px}
+.rkPlus .primary{flex:1;padding-block:12px;font-size:17px}
+.rkPlus button:not(.primary){width:56px;flex:none;padding:0;font-size:22px}
+.rkActs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rkActs button{padding:10px 6px;font-size:14px;min-height:44px}
+.rkActs .warn{border-color:var(--feint);color:var(--feint)}
+.sheet .rk p.rkWarn{color:var(--feint)}
+.rkHist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.rkHist li{background:var(--panel-2);border-radius:8px;padding:8px 10px;line-height:1.4;font-size:14px}
+.rkHist li span{color:var(--muted)}
+.rkHist .brk{color:var(--feint);font-weight:600}
+#rkAdd{padding-block:14px;display:flex;gap:8px;align-items:center;justify-content:center}
+.rkErr{color:var(--feint)!important;min-height:1.2em}
+.rkErr:empty{min-height:0}
+.rkMsg{position:sticky;bottom:0;background:var(--panel-2);color:var(--ink)!important;border:1px solid var(--lit);border-radius:10px;padding:10px 12px}
+.rkMsg:empty{display:none}
+input[type=date]{font:600 16px var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--edge);border-radius:8px;padding:8px 10px;grid-column:1/-1;min-height:44px}
+input.num{width:90px}
+#rkForm .field input,#rkForm .field select{min-height:44px}
+#rkForm .field select.wide{grid-column:1/-1;width:100%}
+/* Écrans : accueil, Shadow, explication (le terrain #app ne sert qu'à la séance) */
+.screen{position:fixed;inset:0;z-index:10;background:var(--bg);display:flex;flex-direction:column;overflow-y:auto}
+.scrIn{flex:1 0 auto;width:100%;max-width:560px;margin:0 auto;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;
+  padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+#hub .scrIn,#intro .scrIn{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand>div{display:flex;flex-direction:column;line-height:1}
+.brand b{font:800 30px/1 var(--display);letter-spacing:.02em;text-transform:uppercase}
+.brand span{font:600 14px/1 var(--display);letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.brand .badge{min-height:44px}
+.brand .badge.on{padding:7px 24px}
+.welcome{margin:0;font:800 30px/1.05 var(--display)}
+.lead{margin:0;color:var(--muted);line-height:1.45}
+.fnList{flex:1 0 auto;display:flex;flex-direction:column;gap:12px}
+.fn{flex:1 1 auto;max-height:180px;display:flex;align-items:center;gap:16px;width:100%;text-align:left;padding:18px 16px;border-radius:18px;background:var(--panel);border:1px solid var(--edge);color:var(--ink);font:400 15px var(--body);position:relative;overflow:hidden}
+.fn::after{content:"";position:absolute;right:-40px;bottom:-60px;width:150px;height:150px;border-radius:50%;background:var(--deco,rgba(255,255,255,.035));pointer-events:none}
+#fnShadow{--deco:rgba(255,210,63,.07)}
+#rkBtn{--deco:rgba(147,171,163,.07)}
+#colBtn{--deco:rgba(78,168,255,.08)}
+.fn>*{position:relative;z-index:1}
+.tip{margin:0;background:var(--panel-2);border:1px dashed var(--edge);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.tip .k{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--lit);font-weight:700;display:flex;align-items:center;gap:6px}
+.tip p{margin:0;line-height:1.4;color:#c3d3cd}
+.tip .linkBtn{font-size:13px;min-height:44px;margin:-8px 0 -10px}
+.fn.main{border:1.5px solid var(--lit)}
+.fnTxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.fnTxt b{font:800 24px/1 var(--display);text-transform:uppercase;letter-spacing:.03em}
+.fnTxt span{color:#c3d3cd;font-size:14px;line-height:1.35}
+.fnTxt em{font-style:normal;font-size:13px;font-weight:600;color:var(--lit)}
+.fnTxt em.pill{align-self:flex-start;font-weight:800}
+.fnTxt em:empty{display:none}
+.pill.ok{border-color:#6fcf97;color:#6fcf97}
+.ico{flex:none;width:56px}
+.icoCourt{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:4px;background:var(--court);border-radius:6px;box-sizing:border-box}
+.icoCourt i{height:18px;border-radius:3px;border:1px dashed rgba(242,245,238,.45);box-sizing:border-box}
+.icoCourt i.on{background:var(--lit);border:0}
+.icoCol{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.icoCol i{height:26px;border-radius:6px}
+.chev{flex:none;color:var(--muted)}
+.scrHead{display:flex;align-items:center;gap:12px}
+.scrHead h2,.big{margin:0;font:800 32px/1 var(--display);text-transform:uppercase}
+.scrHead .small{margin-left:auto}
+.small{font-size:13px;color:var(--muted)}
+.back{width:44px;height:44px;padding:0;display:grid;place-items:center;flex:none}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.box .k{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.box b{font:800 26px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.box .u{color:var(--muted);font-size:13px}
+.progCard{border-radius:16px;padding:16px;gap:4px}
+.inBox{width:100%;box-sizing:border-box;background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:16px;margin:0}
+.boxH{font:800 24px/1 var(--display);text-transform:uppercase;letter-spacing:.03em;margin:0;color:var(--ink)}
+.inBox .kpi{background:var(--panel-2)}
+.inBox .chart{background:var(--panel-2)}
+.setSaved{font-size:13px}
+.inBox .field select{grid-column:1/-1;width:100%;min-height:44px}
+#hub .go{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:3;box-shadow:0 -14px 18px var(--bg)}
+.linkBtn{background:none;border:0;padding:0 2px;min-height:44px;color:var(--lit);font-weight:600;align-self:flex-start;text-decoration:underline;text-underline-offset:3px}
+.linkBtn.soft{color:#c3d3cd;display:flex;gap:8px;align-items:center;text-decoration:none;font-weight:500;font-size:14px}
+.go{margin-top:auto;min-height:60px;font-size:19px;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:12px}
+.hubMsg{margin:0;padding:10px 12px;border:1px solid var(--lit);border-radius:10px;background:var(--panel-2);line-height:1.4}
+.hubMsg:empty{display:none}
+.introFig{margin:0;background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:14px;display:flex;justify-content:center}
+.introFig svg{width:100%;max-width:300px;height:auto;display:block}
+.steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px}
+.steps li{display:flex;gap:12px;align-items:flex-start;line-height:1.4}
+.steps li>i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--lit);color:var(--lit-ink);font:700 15px/28px var(--body);text-align:center;font-style:normal}
+.legal{margin:22px 0 8px;color:var(--muted);font-size:13px;line-height:1.5;text-align:center}
+.legal a{color:var(--lit)}
+@media (prefers-reduced-motion:reduce){.zone rect{transition:none}}
+</style>
+</head>
+<body>
+
+<main id="app">
+  <header class="hud">
+    <div class="stat"><span class="k">Série</span><span class="v" id="rallyNo">–</span></div>
+    <div class="stat"><span class="k">Dépl.</span><span class="v" id="shotNo">–</span></div>
+    <div class="stat"><span class="k">Temps</span><span class="v" id="timeLeft">–</span></div>
+    <div class="stat"><span class="k">Cadence</span><span class="v" id="tempoTxt">2,2 s</span></div>
+    <span class="spacer"></span>
+  </header>
+
+  <div class="stage" id="stage" aria-label="Terrain, touche pour mettre en pause">
+    <svg id="court" viewBox="-0.12 0 6.34 7.1" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Demi-terrain de badminton vu depuis la base, filet en haut"></svg>
+    <div class="count" id="count"></div>
+    <div class="toast" id="toast" hidden></div>
+  </div>
+
+  <footer class="foot">
+    <div id="zoneLabel">Programme : Libre</div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="controls">
+      <button id="startBtn" class="primary" type="button">Démarrer</button>
+      <button id="stopBtn" type="button">Arrêter</button>
+    </div>
+  </footer>
+</main>
+
+<!-- ACCUEIL : les 3 fonctions -->
+<section id="home" class="screen" aria-label="Accueil">
+  <div class="scrIn">
+    <div class="brand"><div><b>Shadow</b><span>Badminton</span></div><button id="proBtn" class="badge" type="button">Pro</button></div>
+    <h1 id="homeH" class="welcome" hidden>Ton partenaire d'entraînement au badminton.</h1>
+    <p id="homeLead" class="lead">Que veux-tu faire ?</p>
+    <div class="fnList">
+    <button type="button" class="fn main" id="fnShadow">
+      <span class="ico icoCourt" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="fnTxt"><b>Shadow</b><span>Travaille tes déplacements : cours vers la zone qui s'allume.</span><em id="fnShadowSub"></em></span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+    <button type="button" class="fn" id="rkBtn">
+      <svg class="ico" width="56" height="56" viewBox="0 0 46 46" fill="none" aria-hidden="true"><ellipse cx="27" cy="16" rx="11" ry="13" transform="rotate(35 27 16)" stroke="currentColor" stroke-width="2.5"/><path d="M21 13l12 6M24 9l9 12M20 18l9-9" stroke="#93aba3" stroke-width="1"/><path d="M19 26L9 40" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>
+      <span class="fnTxt"><b>Mes raquettes</b><span>Suis l'usure de ton cordage et sache quand recorder.</span><em id="fnRkSub"></em></span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+    <button type="button" class="fn" id="colBtn">
+      <span class="ico icoCol" aria-hidden="true"><i style="background:#ffd23f"></i><i style="background:#4ea8ff"></i><i style="background:#ff7a59"></i><i style="background:#6fcf97"></i></span>
+      <span class="fnTxt"><b>Réflexe couleurs</b><span>Travaille ta réaction : bouge selon la couleur qui s'affiche.</span></span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+    </div>
+    <aside class="tip" aria-labelledby="tipH">
+      <span class="k" id="tipH"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/></svg>L'astuce du jour</span>
+      <p id="tipTxt" aria-live="polite"></p>
+      <button type="button" class="linkBtn" id="tipNext">Une autre astuce</button>
+    </aside>
+    <p class="legal">Rien ne quitte ton téléphone : ni compte, ni pub, ni mesure d'audience.<br><a href="confidentialite.html">Confidentialité</a> · applis.malines@gmail.com</p>
+  </div>
+</section>
+
+<!-- ÉCRAN SHADOW : stats, programme, départ -->
+<section id="hub" class="screen" hidden aria-labelledby="hubH">
+  <div class="scrIn">
+    <div class="scrHead"><button type="button" class="back" data-back="home" aria-label="Retour à l'accueil"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><h2 id="hubH">Shadow</h2></div>
+    <p id="hubMsg" class="hubMsg" role="status"></p>
+    <div class="duo">
+      <div class="box"><span class="k">Cette semaine</span><b id="weekTime">0 min</b><span class="u">de shadow</span></div>
+      <div class="box"><span class="k">Régularité</span><b id="streakTxt">0 jour</b><span class="u">d'affilée</span></div>
+    </div>
+    <div class="box progCard">
+      <span class="k">Ton programme</span><b id="progTitle">Libre</b><span class="u" id="progInfo"></span>
+      <button type="button" class="linkBtn" id="progBtn">Changer de programme</button>
+    </div>
+    <form class="sheet inBox" id="form" aria-labelledby="setH">
+      <h2 class="boxH" id="setH">Réglages</h2>
+      <p>Téléphone posé au filet, écran tourné vers toi. Le haut de l'écran est le filet, ta gauche est la gauche de l'écran.</p>
+
+      <h3>Séance</h3>
+      <div class="field">
+        <label for="duration">Durée du shadow</label>
+        <select id="duration">
+          <option value="10">10 s</option><option value="20">20 s</option><option value="30">30 s</option>
+          <option value="40">40 s</option><option value="50">50 s</option><option value="0">Au nombre de déplacements</option>
+        </select>
+        <small id="durInfo"></small>
+      </div>
+      <div class="field" id="shotsField">
+        <label>Déplacements par série</label>
+        <div class="pair"><input id="minShots" type="number" min="1" max="60" aria-label="Minimum"> à <input id="maxShots" type="number" min="1" max="60" aria-label="Maximum"></div>
+      </div>
+      <div class="field">
+        <label for="tempo">Temps par déplacement</label><output id="tempoOut">2,2 s</output>
+        <input id="tempo" type="range" min="1" max="4" step="0.1">
+        <small>1,2 à 1,6 s : rythme de match rapide. 2 à 2,5 s : travail technique.</small>
+      </div>
+      <div class="field"><label for="rest">Repos entre séries (s)</label><input id="rest" type="number" min="0" max="180"></div>
+      <div class="field">
+        <label for="rallies">Nombre de séries</label><input id="rallies" type="number" min="1" max="100">
+        <small id="ralliesNote"></small>
+      </div>
+      <div class="field">
+        <label for="mode">Enchaînement</label>
+        <select id="mode"><option value="real">Réaliste (logique de match)</option><option value="random">Aléatoire pur</option></select>
+      </div>
+
+      <h3>Terrain</h3>
+      <div class="field">
+        <label for="size">Taille du terrain</label>
+        <select id="size"><option value="big">Grande taille (remplit l'écran)</option><option value="real">Proportions réelles</option></select>
+      </div>
+      <div class="field" data-pro>
+        <label for="courtColor">Couleur du terrain <span class="pro" data-protag>PRO</span></label>
+        <select id="courtColor">
+          <option value="green">Vert</option>
+          <option value="blue">Bleu</option>
+          <option value="grey">Gris</option>
+        </select>
+        <small>Couleurs des tapis de compétition. Le jaune des zones reste visible sur les trois.</small>
+      </div>
+      <div class="field" data-pro>
+        <label for="game">Jeu <span class="pro" data-protag>PRO</span></label>
+        <select id="game"><option value="single">Simple</option><option value="double">Double</option></select>
+      </div>
+      <div class="field" data-pro id="roleField">
+        <label for="role">Rôle en double <span class="pro" data-protag>PRO</span></label>
+        <select id="role">
+          <option value="rotation">Rotation attaque / défense</option>
+          <option value="back">Attaquant arrière</option>
+          <option value="front">Joueur avant</option>
+          <option value="defL">Défenseur gauche</option>
+          <option value="defR">Défenseur droit</option>
+        </select>
+        <small>Rotation : l'appli bascule entre attaque (toi au fond) et défense (côte à côte) toutes les 3 à 6 frappes, et l'annonce.</small>
+      </div>
+      <div class="checks">
+        <label><input id="showBase" type="checkbox"> Afficher la base au centre</label>
+        <label><input id="base" type="checkbox"> Marquer le retour à la base entre deux zones</label>
+        <label><input id="mirror" type="checkbox"> Inverser gauche / droite</label>
+      </div>
+
+      <h3>Entraînement avancé <span class="pro" data-protag>PRO</span></h3>
+      <div class="checks" data-pro>
+        <label><input id="strokes" type="checkbox"> Afficher le coup à jouer (amorti, lift, smash…)</label>
+      </div>
+      <div class="field" data-pro>
+        <label for="reaction">Mode réaction</label>
+        <select id="reaction"><option value="off">Désactivé</option><option value="light">Léger</option><option value="medium">Moyen</option><option value="vicious">Vicieux</option></select>
+        <small>Rythme irrégulier et feintes : une zone s'allume en orange puis bascule ailleurs. Reste sur tes appuis.</small>
+      </div>
+
+      <h3>Coach <span class="pro" data-protag>PRO</span></h3>
+      <div class="field" data-pro>
+        <label for="coach">Mode coach</label>
+        <select id="coach"><option value="off">Désactivé</option><option value="players">Plusieurs joueurs à tour de rôle</option><option value="manual">Commande manuelle des zones</option></select>
+        <small>Commande manuelle : le coach touche lui-même les zones sur l'écran pour diriger le joueur.</small>
+      </div>
+      <div class="field" data-pro id="playersField">
+        <label for="players">Joueurs (séparés par des virgules)</label><span></span>
+        <input id="players" type="text" maxlength="200" placeholder="Léa, Tom, Inès">
+        <small>Chaque série est attribuée au joueur suivant, appelé à voix haute.</small>
+      </div>
+
+      <h3>Notifications</h3>
+      <div class="checks">
+        <label><input id="notif" type="checkbox"> Bilan chaque semaine : temps de shadow, série en cours et un mot d'encouragement</label>
+      </div>
+      <div class="row"><button type="button" id="notifTest" class="ghost">Recevoir un bilan maintenant</button></div>
+      <p id="notifStatus" role="status"></p>
+
+      <h3>Sons et voix</h3>
+      <div class="field">
+        <label for="pack">Son</label>
+        <select id="pack">
+          <option value="bip">Bip</option>
+          <option value="gong" data-pro>Gong</option>
+          <option value="sifflet" data-pro>Sifflet</option>
+          <option value="bois" data-pro>Bois</option>
+          <option value="cloche" data-pro>Cloche</option>
+          <option value="electro" data-pro>Électro</option>
+          <option value="off">Aucun son</option>
+        </select>
+      </div>
+      <div class="checks">
+        <label><input id="zoneCode" type="checkbox"> Son différent par zone : aigu à l'avant, grave au fond ; 1 coup à gauche, 2 à droite</label>
+      </div>
+      <div class="row"><button type="button" id="testSound" class="ghost">Écouter le son</button></div>
+      <div class="field">
+        <label for="voice">Annonce vocale</label>
+        <select id="voice"><option value="off">Désactivée</option><option value="zone">Nom de la zone</option><option value="coup" data-pro>Coup à jouer</option></select>
+      </div>
+      <div class="field">
+        <label for="voiceName">Voix</label>
+        <select id="voiceName"><option value="">Voix par défaut</option></select>
+      </div>
+      <div class="checks" data-pro>
+        <label><input id="encourage" type="checkbox"> Encouragements du coach (fin de série, 10 dernières secondes) <span class="pro" data-protag>PRO</span></label>
+      </div>
+      <p class="setSaved">Les réglages sont enregistrés dès que tu les changes.</p>
+    </form>
+    <div class="sheet inBox" id="histBox" role="region" aria-labelledby="histH">
+      <h2 class="boxH" id="histH">Historique</h2>
+      <div class="kpis" id="kpis"></div>
+      <div id="chartBox"></div>
+      <div class="tableBox"><table class="hist"><thead><tr><th>Date</th><th>Programme</th><th class="n">Dépl.</th><th class="n">Cadence</th><th class="n">Durée</th></tr></thead><tbody id="histRows"></tbody></table></div>
+      <div id="histLock"></div>
+      <div class="row"><button type="button" id="clearHist" class="ghost">Effacer l'historique</button></div>
+      <p id="clearConfirm" hidden>Touche encore une fois pour confirmer l'effacement.</p>
+    </div>
+    <button type="button" class="linkBtn soft" id="howBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Revoir comment ça marche</button>
+    <button type="button" class="primary go" id="goBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>Commencer le shadow</button>
+  </div>
+</section>
+
+<!-- EXPLICATION (affichée avant le 1er shadow) -->
+<section id="intro" class="screen" hidden aria-labelledby="introH">
+  <div class="scrIn">
+    <div class="scrHead"><button type="button" class="back" data-back="hub" aria-label="Retour"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><span class="small">À lire une seule fois</span></div>
+    <h2 id="introH" class="big">Avant de commencer</h2>
+    <figure class="introFig">
+      <svg viewBox="0 0 300 230" role="img" aria-label="Le téléphone est sur un trépied juste devant le filet, de ton côté, écran vers toi ; tu te tiens au centre du terrain et tu cours vers la zone allumée.">
+        <rect x="40" y="18" width="220" height="200" rx="4" fill="#1f6b52"/>
+        <rect x="40" y="18" width="220" height="200" rx="4" fill="none" stroke="#f2f5ee" stroke-width="2"/>
+        <line x1="150" y1="18" x2="150" y2="218" stroke="#f2f5ee" stroke-width="1.5" opacity=".6"/>
+        <line x1="40" y1="70" x2="260" y2="70" stroke="#f2f5ee" stroke-width="1.5" opacity=".6"/>
+        <rect x="44" y="22" width="102" height="44" rx="6" fill="#ffd23f"/>
+        <line x1="20" y1="18" x2="280" y2="18" stroke="#f2f5ee" stroke-width="4"/>
+        <path d="M150 44 L139 62 M150 44 L161 62 M150 44 L150 64" stroke="#eef3ef" stroke-width="2" stroke-linecap="round"/>
+        <rect x="137" y="27" width="26" height="17" rx="3" fill="#0d1719" stroke="#ffd23f" stroke-width="2"/>
+        <circle cx="150" cy="140" r="12" fill="#eef3ef"/>
+        <circle cx="150" cy="140" r="22" fill="none" stroke="#eef3ef" stroke-width="1.5" stroke-dasharray="4 4" opacity=".7"/>
+        <path d="M140 128 L104 74" stroke="#ffd23f" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M100 82 L104 74 L112 78" stroke="#ffd23f" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="200" y="12" fill="#eef3ef" font-family="Barlow, sans-serif" font-size="11">filet</text>
+        <text x="168" y="40" fill="#eef3ef" font-family="Barlow, sans-serif" font-size="11">téléphone</text>
+        <text x="168" y="53" fill="#eef3ef" font-family="Barlow, sans-serif" font-size="11">sur trépied</text>
+        <text x="176" y="144" fill="#eef3ef" font-family="Barlow, sans-serif" font-size="11">toi, au centre</text>
+      </svg>
+    </figure>
+    <ol class="steps">
+      <li><i aria-hidden="true">1</i><span><b>Installe ton téléphone sur un trépied</b>, juste devant le filet de ton côté, écran tourné vers toi. Le haut de l'écran, c'est le filet.</span></li>
+      <li><i aria-hidden="true">2</i><span><b>Place-toi au centre</b> du terrain, en position d'attente.</span></li>
+      <li><i aria-hidden="true">3</i><span><b>Quand une zone s'allume en jaune</b>, cours-y, fais le geste, puis reviens au centre. Touche l'écran pour faire une pause.</span></li>
+    </ol>
+    <button type="button" class="primary go" id="introGo">J'ai compris, on y va</button>
+  </div>
+</section>
+
+<!-- PROGRAMMES -->
+<section id="programs" class="sheetWrap" hidden>
+  <div class="sheet">
+    <div class="sheetHead"><h2>Programmes</h2><button type="button" data-close>Fermer</button></div>
+    <div class="cards" id="progCards"></div>
+    <h3>Mes séances <span class="pro" data-protag>PRO</span></h3>
+    <div class="mine" id="mineList"></div>
+    <div class="field" data-pro>
+      <label for="saveName">Enregistrer les réglages actuels</label>
+      <span></span>
+      <div class="pair" style="grid-column:1/-1"><input id="saveName" type="text" maxlength="40" placeholder="Ex. Échauffement mardi"><button type="button" id="saveBtn">Enregistrer</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- HISTORIQUE -->
+
+<!-- RÉGLAGES -->
+
+<!-- VERSION PRO -->
+<section id="premium" class="sheetWrap" hidden>
+  <div class="sheet">
+    <div class="sheetHead"><h2>Version Pro</h2><button type="button" data-close>Fermer</button></div>
+    <p id="premiumIntro"></p>
+    <ul class="feat">
+      <li><i>1</i><b>8 programmes + tes séances</b><span>Quatre coins, avant/arrière, défense de smash, pyramide, endurance… et tes réglages enregistrés.</span></li>
+      <li><i>2</i><b>Le coup à jouer</b><span>Amorti, lift, rush, défense, drive, dégagement, smash : le bon geste au bon endroit.</span></li>
+      <li><i>3</i><b>Mode réaction</b><span>Rythme irrégulier et feintes pour travailler la lecture, comme face à un vrai adversaire.</span></li>
+      <li><i>4</i><b>Mode double</b><span>Terrain double, 5 rôles et rotations attaque/défense annoncées.</span></li>
+      <li><i>5</i><b>Mode coach</b><span>Plusieurs joueurs appelés à tour de rôle, ou zones pilotées en direct par le coach.</span></li>
+      <li><i>6</i><b>Historique et progression</b><span>Toutes tes séances, graphique, meilleure cadence, jours d'affilée.</span></li>
+      <li><i>7</i><b>Sons et voix</b><span>Gong, sifflet, bois, cloche, électro, et une voix de coach qui encourage.</span></li>
+      <li><i>8</i><b>Toutes tes raquettes</b><span>Cordage, tension, séances jouées : l'appli te prévient quand recorder chacune.</span></li>
+    </ul>
+    <div id="buyRow"><button type="button" id="buyBtn" class="primary">Passer à Pro</button><p id="buyNote" class="buyNote"></p></div>
+    <div class="field" id="codeField">
+      <label for="code">Code ami</label><span></span>
+      <small>Tu as reçu un code ? Il débloque toutes les fonctions Pro sur ce téléphone.</small>
+      <div class="pair" style="grid-column:1/-1"><input id="code" type="text" maxlength="30" autocomplete="off" placeholder="AMI-XXXXX" style="text-transform:uppercase"><button type="button" id="codeBtn">Débloquer</button></div>
+    </div>
+    <p id="buyMsg" role="status"></p>
+  </div>
+</section>
+
+<!-- MES RAQUETTES -->
+<section id="rackets" class="sheetWrap" hidden>
+  <div class="sheet">
+    <div class="sheetHead"><h2>Mes raquettes</h2><button type="button" data-close>Fermer</button></div>
+    <div id="rkListWrap" class="rkWrap">
+      <p>Note chaque séance de jeu (le shadow ne compte pas) : l'appli te dit quand faire recorder ta raquette. Un cordage perd aussi sa tension avec le temps, même sans jouer.</p>
+      <div id="rkList" class="rkWrap"></div>
+      <button type="button" id="rkAdd">+ Ajouter une raquette</button>
+      <p id="rkProNote"></p>
+      <p id="rkTip"></p>
+      <div class="field">
+        <label for="rkMonths">Recorder au bout de</label>
+        <select id="rkMonths">
+          <option value="1">1 mois</option><option value="2">2 mois</option><option value="3">3 mois</option>
+          <option value="4">4 mois</option><option value="6">6 mois</option><option value="12">12 mois</option>
+        </select>
+        <small>Conseil : 3 mois pour la plupart des joueurs. Un cordage perd environ 1 kg de tension dans les 2 jours après la pose, puis continue de se détendre lentement, même si la raquette reste rangée. Les cordeurs conseillent de recorder tous les 4 à 6 mois si tu joues une fois par semaine, tous les 2 à 3 mois à 2 ou 3 séances par semaine, tous les 1 à 2 mois au-delà. L'appli te prévient au premier des deux : ce délai ou le nombre de séances choisi pour la raquette.</small>
+      </div>
+    </div>
+    <form id="rkForm" class="rkWrap" hidden novalidate>
+      <h3 id="rkFormTitle"></h3>
+      <div class="field" id="rkNameField">
+        <label for="rkName">Nom de la raquette</label><span></span>
+        <input id="rkName" type="text" maxlength="40" placeholder="Ex. Raquette de match">
+      </div>
+      <div class="field">
+        <label for="rkDate">Date du cordage</label><span></span>
+        <input id="rkDate" type="date">
+      </div>
+      <div class="field">
+        <label for="rkBrand">Cordage : marque</label><span></span>
+        <select id="rkBrand" class="wide"></select>
+      </div>
+      <div class="field" id="rkModelField">
+        <label for="rkModel">Modèle</label><span></span>
+        <select id="rkModel" class="wide"></select>
+      </div>
+      <div class="field" id="rkFreeBrandField">
+        <label for="rkFreeBrand">Marque</label><span></span>
+        <input id="rkFreeBrand" type="text" maxlength="25" placeholder="Ex. Forza">
+      </div>
+      <div class="field" id="rkFreeModelField">
+        <label for="rkFreeModel">Nom du modèle</label><span></span>
+        <input id="rkFreeModel" type="text" maxlength="35" placeholder="Ex. Power 600">
+        <small>Il sera enregistré dans ta liste, rangé avec sa marque.</small>
+      </div>
+      <input id="rkStr" type="hidden">
+      <div class="field" id="rkWhyField" hidden>
+        <label for="rkWhy">Pourquoi changer de cordage ? (facultatif)</label><span></span>
+        <input id="rkWhy" type="text" maxlength="120" placeholder="Ex. plus de contrôle, il cassait trop vite">
+        <small id="rkWhyPrev"></small>
+      </div>
+      <div class="field">
+        <label for="rkKg">Tension</label>
+        <div class="pair"><input id="rkKg" type="text" inputmode="decimal" class="num" placeholder="11"><select id="rkUnit" aria-label="Unité de tension"><option value="kg">kg</option><option value="lbs">lbs</option></select></div>
+      </div>
+      <div class="field">
+        <label for="rkTarget">Objectif : séances par cordage</label>
+        <input id="rkTarget" type="number" min="5" max="300" inputmode="numeric">
+        <small>50 par défaut. Baisse-le si tu tapes fort ou si tu casses souvent.</small>
+      </div>
+      <div class="field">
+        <label for="rkPrice">Prix (facultatif)</label>
+        <div class="pair"><input id="rkPrice" type="text" inputmode="decimal" class="num" placeholder="0"><span aria-hidden="true">€</span></div>
+      </div>
+      <div class="checks" id="rkBrkField">
+        <label><input id="rkBrk" type="checkbox"> Recordée après une casse</label>
+      </div>
+      <div class="field">
+        <label for="rkNoteIn">Note</label><span></span>
+        <input id="rkNoteIn" type="text" maxlength="200" placeholder="Ex. cordeur du club, 4 nœuds">
+      </div>
+      <p id="rkErr" class="rkErr" role="alert"></p>
+      <div class="row"><button type="button" id="rkCancel" class="ghost">Annuler</button><button type="submit" class="primary">Valider</button></div>
+    </form>
+    <p id="rkMsg" class="rkMsg" role="status"></p>
+  </div>
+</section>
+
+<!-- COULEURS -->
+<section id="colors" class="sheetWrap" hidden>
+  <div class="sheet">
+    <div class="sheetHead"><h2>Couleurs</h2><button type="button" data-close>Fermer</button></div>
+    <p>Pose des plots de couleur autour de toi. Le téléphone affiche des couleurs au hasard, l'une après l'autre, sans texte : cours au plot de la couleur affichée, touche-le, puis repars vers la suivante.</p>
+    <h3>Plots</h3>
+    <div class="cpal" id="cpal"></div>
+    <p id="cpalNote" role="status"></p>
+    <h3>Série</h3>
+    <div class="field"><label for="cMoves">Déplacements</label><input id="cMoves" type="number" min="1" max="30"></div>
+    <div class="field"><label for="cShow">Chaque couleur reste</label><output id="cShowOut"></output><input id="cShow" type="range" min="0.5" max="8" step="0.1"><small>Temps pour aller au plot et en revenir avant la couleur suivante.</small></div>
+    <div class="row"><button type="button" class="primary" id="cGo">Lancer les couleurs</button></div>
+    <p class="small">Pendant la série, touche l'écran n'importe où pour l'arrêter et revenir ici.</p>
+    <p id="cMsg" class="hubMsg" role="status"></p>
+    <div class="promo">
+      <b>Envie d'aller plus loin ?</b>
+      <span id="promoTxt"></span>
+      <a class="btnLink ghost" id="promoLink" href="#" target="_blank" rel="noopener"></a>
+    </div>
+  </div>
+</section>
+<div id="colorRun" hidden></div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  // ================= VERSION PRO =================
+  // Même modèle que Différé Malin : une seule appli sur le Play Store, gratuite avec essai Pro de 7 jours,
+  // la Pro débloquée par un achat intégré Google Play (achat unique, à vie) ou par un code ami.
+  // La version web Pro (shadow-malin-pro) reste pour les testeurs.
+  // BUILD_PRO est réécrit par build.ps1 (src/ = version gratuite).
+  // Les blocs encadrés par les marqueurs @gratuite / @fin-gratuite sont retirés de la version Pro par build.ps1.
+  const BUILD_PRO = false;
+  const TRIAL_DAYS = 7;
+  const PRICE_LABEL = "4,99 €"; // prix de repli (web, hors ligne) ; dans l'appli Play, le prix affiché vient de Google
+  // Identifiant Play de l'appli : PROVISOIRE, à confirmer avec Nolwenn avant de créer la fiche Play.
+  const PLAY_APP = "fr.shadowmalin";
+  const STORE_URL = "https://play.google.com/store/apps/details?id=" + PLAY_APP;
+  const REFLEXE_URL = "https://play.google.com/store/apps/details?id=io.github.applismalines.reflexe";
+  const REFLEXE_NAME = "Réflexe Couleurs";
+  // Empreintes des codes amis (SHA-256 tronqué de "shadow|CODE") : les codes eux-mêmes ne sont pas dans la page.
+  const CODE_HASH = ['ff4892f6bc3c7417','39e43d391dab1667','82d0030a2726750d','8bb01a93739878f8','55317f931ba52ca7','6344500cb5bff416','66d779835a426dae','5d6235a9725357d3','52a9261b7a1e967c','bbc6d58ed6803b15','fee1ecb4b4307519','1381c44fd84ca668','e0e5c892017d3fd7','cc3d06cf186c2757','0b743c02e015cf4c','3e3c1a501f32d593','a6848ee513b9d9ad','30fd0026ca2b347c','7d3983167bb4a829','395e285c39531c03'];
+
+  // Essai : date du premier lancement (clé shadowTrial), Pro complète pendant TRIAL_DAYS jours.
+  let trialStart = 0;
+  if (!BUILD_PRO) { trialStart = +store.get("shadowTrial", 0) || 0; if (!trialStart) { trialStart = Date.now(); store.set("shadowTrial", trialStart); } }
+  const trialLeft = () => BUILD_PRO || !trialStart ? 0 : Math.max(0, Math.ceil((trialStart + TRIAL_DAYS * 864e5 - Date.now()) / 864e5));
+  let unlocked = false, achete = false;
+  unlocked = store.get("shadowPremium", false) === true; // code ami (clé historique, ne pas renommer)
+  achete = store.get("shadowAchat", false) === true;      // achat intégré Google Play
+  const isPro = () => BUILD_PRO || unlocked || achete || trialLeft() > 0;
+  let premium = isPro();
+  function refreshPremium() { const v = isPro(); if (v !== premium) { premium = v; sanitize(); save(); applyLocks(); draw(); } refreshHome(); }
+  async function sha(s) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 16); }
+  async function tryUnlock(raw) {
+    const c = String(raw || "").trim().toUpperCase().replace(/\s/g, "");
+    try { if (CODE_HASH.includes(await sha("shadow|" + c))) { setPremium(true); return true; } }
+    catch (e) { msg("Déblocage impossible sur ce navigateur. Ouvre l'appli dans Chrome ou Safari."); return false; }
+    msg("Code non reconnu. Vérifie la saisie (exemple : AMI-7K3QP).");
+    return false;
+  }
+  function setPremium(v) { unlocked = v; store.set("shadowPremium", v); refreshPremium(); }
+  const msg = t => { $("buyMsg").textContent = t; };
+
+  // ================= TERRAIN =================
+  const W = 6.1, L = 6.7, SS = 0.46, SHORT = 1.98, LONGD = L - 0.76, MIDX = W / 2;
+  const ROWS = { A: [0.05, SHORT], M: [SHORT, 4.4], F: [4.4, L - 0.02] };
+  const NAMES = { AG:"Avant gauche", AD:"Avant droite", MG:"Défense gauche", MD:"Défense droite", FG:"Fond gauche", FD:"Fond droite" };
+  const SHORTN = { AG:"Avant G", AD:"Avant D", MG:"Défense G", MD:"Défense D", FG:"Fond G", FD:"Fond D" };
+  const KEYS = Object.keys(NAMES);
+  const STROKES = { A:["Amorti filet","Lift","Rush"], M:["Défense","Drive","Contre-amorti"], F:["Dégagement","Smash","Amorti"] };
+  const ROLE_Z = { back:["MG","MD","FG","FD"], front:["AG","AD","MG","MD"], defL:["AG","MG","FG"], defR:["AD","MD","FD"] };
+  const ROLE_N = { back:"Attaque", front:"Avant", defL:"Défense gauche", defR:"Défense droite", rotation:"Rotation" };
+  const BASE = { x: MIDX, y: 3.3 };
+  const COURT_COLORS = { green:"#1f6b52", blue:"#1d4f8c", grey:"#4a5258" };
+
+  // ================= PROGRAMMES =================
+  const PROGRAMS = [
+    { id:"libre", name:"Libre", free:true, desc:"Tes propres réglages, toutes les zones.", set:{} },
+    { id:"coins", name:"Quatre coins", desc:"Avant et fond uniquement : le grand classique du shadow.", zones:["AG","AD","FG","FD"], set:{ tempo:2.2, duration:30, rallies:6, rest:30 } },
+    { id:"avar", name:"Avant / arrière", desc:"Allers-retours filet-fond pour l'explosivité.", zones:["AG","AD","FG","FD"], alt:true, set:{ tempo:2.4, duration:20, rallies:8, rest:25 } },
+    { id:"defsmash", name:"Défense de smash", desc:"Déplacements latéraux en milieu de terrain, rythme vif.", zones:["MG","MD"], set:{ tempo:1.4, duration:20, rallies:8, rest:20, strokes:true } },
+    { id:"filet", name:"Filet express", desc:"Rush et amortis au filet, petits appuis rapides.", zones:["AG","AD","MG","MD"], set:{ tempo:1.6, duration:20, rallies:8, rest:20, strokes:true } },
+    { id:"fond", name:"Fond de court", desc:"Dégagements et smashs, pivots arrière.", zones:["FG","FD","MG","MD"], set:{ tempo:2.4, duration:30, rallies:6, rest:30, strokes:true } },
+    { id:"pyramide", name:"Pyramide", desc:"La cadence accélère de 6 % à chaque série.", pyramid:true, set:{ tempo:2.6, duration:30, rallies:8, rest:25 } },
+    { id:"match", name:"Match simple", desc:"Enchaînement réaliste, coups affichés, quelques feintes.", set:{ mode:"real", tempo:1.8, duration:40, rallies:6, rest:30, strokes:true, reaction:"light" } },
+    { id:"endurance", name:"Endurance", desc:"10 séries de 30 s, repos court.", set:{ tempo:2, duration:30, rallies:10, rest:15 } },
+  ];
+
+  const DEF = { prog:"libre", progName:"Libre", zones:null, alt:false, pyramid:false,
+    tempo:2.2, duration:30, minShots:6, maxShots:12, rest:20, rallies:3, mode:"real",
+    size:"big", courtColor:"green", game:"single", role:"rotation", showBase:true, base:true, mirror:false,
+    strokes:false, reaction:"off", coach:"off", players:"",
+    pack:"bip", zoneCode:true, voice:"off", voiceName:"", encourage:false, notif:false, rkMonths:3 };
+  let cfg = { ...DEF, ...store.get("shadowCfg", {}) };
+  // anciens réglages
+  if (typeof cfg.sound === "string") { cfg.pack = cfg.sound === "off" ? "off" : "bip"; cfg.zoneCode = cfg.sound === "zone"; delete cfg.sound; }
+  if (cfg.voice === true) cfg.voice = "zone"; if (cfg.voice === false) cfg.voice = "off";
+
+  function sanitize() {
+    if (premium) return;
+    const keep = { tempo:cfg.tempo, duration:cfg.duration, minShots:cfg.minShots, maxShots:cfg.maxShots, rest:cfg.rest, mode:cfg.mode, size:cfg.size, showBase:cfg.showBase, base:cfg.base, mirror:cfg.mirror, zoneCode:cfg.zoneCode, voiceName:cfg.voiceName };
+    cfg = { ...cfg, ...keep, prog:"libre", progName:"Libre", zones:null, alt:false, pyramid:false, rallies:Math.min(3, cfg.rallies),
+      game:"single", courtColor:"green", strokes:false, reaction:"off", coach:"off", encourage:false,
+      pack: cfg.pack === "off" ? "off" : "bip", voice: cfg.voice === "coup" ? "zone" : cfg.voice };
+  }
+  const save = () => store.set("shadowCfg", cfg);
+
+  // ================= DESSIN =================
+  const svg = $("court");
+  const el = (tag, attrs, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); (parent || svg).appendChild(n); return n; };
+  const zoneEls = {}, zoneTxt = {}, zoneW = {};
+  let baseEl, k = 1;
+  const Y0 = -0.32, Y1 = L + 0.06, VX = -0.12, VW = W + 0.24;
+  const Y = y => (y - Y0) * k;
+
+  function draw() {
+    const r = $("stage").getBoundingClientRect();
+    const ratio = r.width > 0 && r.height > 0 ? r.height / r.width : 1.1;
+    k = cfg.size === "real" ? 1 : Math.min(2.6, Math.max(0.55, (VW * ratio) / (Y1 - Y0)));
+    document.documentElement.style.setProperty("--court", COURT_COLORS[cfg.courtColor] || COURT_COLORS.green);
+    svg.setAttribute("viewBox", `${VX} 0 ${VW} ${(Y1 - Y0) * k}`);
+    svg.innerHTML = "";
+    const dbl = cfg.game === "double";
+    el("rect", { class:"surface", x:0, y:Y(0), width:W, height:Y(L) - Y(0) });
+    el("rect", { class:"net", x:VX, y:Y(-0.28), width:VW, height:Y(0) - Y(-0.28) });
+    el("line", { class:"netTop", x1:VX, y1:Y(-0.28), x2:VX + VW, y2:Y(-0.28) });
+    const act = new Set(activeZones());
+    for (const kz of KEYS) {
+      const left = (kz[1] === "G") !== cfg.mirror;
+      const [y0, y1] = ROWS[kz[0]];
+      const inner = dbl ? 0.06 : SS;
+      const x0 = left ? inner : MIDX, x1 = left ? MIDX : W - inner, pad = 0.07;
+      const g = el("g", { class: "zone" + (act.has(kz) ? "" : " off"), "data-k": kz });
+      el("rect", { x:x0 + pad, y:Y(y0) + pad, width:x1 - x0 - 2 * pad, height:Y(y1) - Y(y0) - 2 * pad, rx:0.14 }, g);
+      const ty = kz[0] === "M" ? Y(y0) + (Y(y1) - Y(y0)) * 0.3 : (Y(y0) + Y(y1)) / 2;
+      const t = el("text", { x:(x0 + x1) / 2, y:ty }, g);
+      t.textContent = SHORTN[kz];
+      zoneEls[kz] = g; zoneTxt[kz] = t; zoneW[kz] = x1 - x0 - 2 * pad;
+    }
+    el("rect", { class:"ln", x:0, y:Y(0), width:W, height:Y(L) - Y(0) });
+    el("line", { class: dbl ? "ln faint" : "ln", x1:SS, y1:Y(0), x2:SS, y2:Y(L) });
+    el("line", { class: dbl ? "ln faint" : "ln", x1:W - SS, y1:Y(0), x2:W - SS, y2:Y(L) });
+    el("line", { class:"ln", x1:0, y1:Y(SHORT), x2:W, y2:Y(SHORT) });
+    el("line", { class: dbl ? "ln" : "ln faint", x1:0, y1:Y(LONGD), x2:W, y2:Y(LONGD) });
+    el("line", { class:"ln", x1:MIDX, y1:Y(SHORT), x2:MIDX, y2:Y(L) });
+    baseEl = el("g", { class:"base", "data-k":"base" });
+    el("circle", { cx:BASE.x, cy:Y(BASE.y), r:0.42 }, baseEl);
+    el("text", { x:BASE.x, y:Y(BASE.y) }, baseEl).textContent = "BASE";
+    if (!cfg.showBase) baseEl.style.display = "none";
+    svg.classList.toggle("manual", cfg.coach === "manual");
+    restore();
+  }
+  let current = null, currentText = null, currentFeint = false;
+  function restore() {
+    if (current === "base") baseEl.classList.add("on");
+    else if (KEYS.includes(current)) paint(current, currentText, currentFeint);
+  }
+  let rT;
+  new ResizeObserver(() => { clearTimeout(rT); rT = setTimeout(draw, 60); }).observe($("stage"));
+
+  function paint(z, text, feint) {
+    const g = zoneEls[z], t = zoneTxt[z];
+    g.classList.toggle("on", !feint); g.classList.toggle("feint", !!feint);
+    const s = text || SHORTN[z];
+    t.textContent = s;
+    const fs = Math.min(z[0] === "M" ? 0.5 : 0.6, (zoneW[z] * 0.9) / (0.6 * s.length));
+    t.style.fontSize = fs.toFixed(3) + "px";
+  }
+  function clearZones() {
+    for (const z of KEYS) { zoneEls[z].classList.remove("on", "feint"); zoneTxt[z].textContent = SHORTN[z]; zoneTxt[z].style.fontSize = ""; }
+    baseEl.classList.remove("on");
+  }
+  function light(z, text, feint) { clearZones(); current = z; currentText = text; currentFeint = !!feint; paint(z, text, feint); }
+  function showBase() { clearZones(); current = "base"; baseEl.classList.add("on"); }
+  function clearAll() { clearZones(); current = null; }
+
+  // ================= LOGIQUE D'ENCHAÎNEMENT =================
+  const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const any = a => a[Math.floor(Math.random() * a.length)];
+  const weighted = w => { let r = Math.random() * Object.values(w).reduce((a, b) => a + b, 0); for (const x in w) { r -= w[x]; if (r <= 0) return x; } return Object.keys(w)[0]; };
+  const opp = s => (s === "G" ? "D" : "G");
+  let roleNow = "back";
+
+  function activeZones() {
+    let z = cfg.zones || KEYS;
+    if (cfg.game === "double") {
+      const role = cfg.role === "rotation" ? roleNow : cfg.role;
+      const r = z.filter(x => ROLE_Z[role].includes(x));
+      if (r.length >= 2) z = r;
+    }
+    return z;
+  }
+  function pickRaw(prev) {
+    if (cfg.alt) {
+      const row = prev ? (prev[0] === "A" ? "F" : "A") : any(["A", "F"]);
+      const side = prev && Math.random() < 0.55 ? opp(prev[1]) : any(["G", "D"]);
+      return row + side;
+    }
+    if (cfg.mode === "random") return any(KEYS);
+    let rows;
+    if (!prev) rows = { A:0.45, M:0.1, F:0.45 };
+    else if (prev[0] === "F") rows = { A:0.4, M:0.32, F:0.28 };
+    else if (prev[0] === "A") rows = { A:0.22, M:0.16, F:0.62 };
+    else rows = { A:0.42, M:0.2, F:0.38 };
+    const r = weighted(rows);
+    let side;
+    if (!prev) side = any(["G", "D"]);
+    else { const p = r === prev[0] ? (r === "F" ? 0.7 : 1) : 0.55; side = Math.random() < p ? opp(prev[1]) : prev[1]; }
+    return r + side;
+  }
+  function pick(prev) {
+    const ok = activeZones();
+    for (let i = 0; i < 40; i++) { const z = pickRaw(prev); if (z !== prev && ok.includes(z)) return z; }
+    const rest = ok.filter(z => z !== prev);
+    return any(rest.length ? rest : ok);
+  }
+  const strokeFor = z => {
+    if (cfg.game === "double" && z[0] === "F") return any(["Smash", "Smash", "Dégagement", "Amorti"]);
+    if (cfg.game === "double" && z[0] === "M") return any(["Drive", "Défense", "Contre-amorti"]);
+    return any(STROKES[z[0]]);
+  };
+
+  // ================= SONS =================
+  let ac, noiseBuf;
+  function actx() { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); return ac; }
+  function tone(type, f, t, dur, vol) {
+    const a = actx(), o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + 0.03);
+  }
+  function noise(f, t, dur, vol) {
+    const a = actx();
+    if (!noiseBuf) { noiseBuf = a.createBuffer(1, a.sampleRate * 0.3, a.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const s = a.createBufferSource(), bp = a.createBiquadFilter(), g = a.createGain();
+    s.buffer = noiseBuf; bp.type = "bandpass"; bp.frequency.value = f; bp.Q.value = 9;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    s.connect(bp).connect(g).connect(a.destination); s.start(t); s.stop(t + dur + 0.02);
+  }
+  const PACKS = {
+    bip: (f, t) => tone("square", f, t, 0.12, 0.22),
+    gong: (f, t) => { const b = f * 0.4; tone("sine", b, t, 1.6, 0.5); tone("sine", b * 2.76, t, 0.9, 0.16); tone("sine", b * 5.4, t, 0.5, 0.07); tone("triangle", b * 1.5, t, 1.1, 0.1); },
+    sifflet: (f, t) => {
+      const a = actx(), o = a.createOscillator(), l = a.createOscillator(), lg = a.createGain(), g = a.createGain();
+      o.type = "sine"; o.frequency.value = f * 2.4; l.frequency.value = 26; lg.gain.value = f * 0.14;
+      l.connect(lg).connect(o.frequency);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.32, t + 0.02); g.gain.setValueAtTime(0.32, t + 0.18); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.28);
+      o.connect(g).connect(a.destination); o.start(t); l.start(t); o.stop(t + 0.3); l.stop(t + 0.3);
+    },
+    bois: (f, t) => { noise(f * 1.3, t, 0.07, 1.2); tone("sine", f * 1.1, t, 0.05, 0.25); },
+    cloche: (f, t) => { [1, 2, 3, 4.2, 5.4].forEach((m, i) => tone("sine", f * m, t, 1.2 / (i + 1) + 0.2, 0.22 / (i + 1))); },
+    electro: (f, t) => {
+      const a = actx(), o = a.createOscillator(), fl = a.createBiquadFilter(), g = a.createGain();
+      o.type = "sawtooth"; o.frequency.value = f / 2; fl.type = "lowpass"; fl.Q.value = 10;
+      fl.frequency.setValueAtTime(f * 4, t); fl.frequency.exponentialRampToValueAtTime(f / 2, t + 0.25);
+      g.gain.setValueAtTime(0.3, t); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.3);
+      o.connect(fl).connect(g).connect(a.destination); o.start(t); o.stop(t + 0.32);
+    }
+  };
+  const FREQ = { A:1046, M:784, F:523 };
+  function zoneSound(z) {
+    if (cfg.pack === "off") return;
+    try {
+      const play = PACKS[cfg.pack] || PACKS.bip, t = actx().currentTime + 0.01;
+      const f = cfg.zoneCode ? FREQ[z[0]] : 880;
+      play(f, t);
+      if (cfg.zoneCode && z[1] === "D") play(f, t + (cfg.pack === "gong" || cfg.pack === "cloche" ? 0.28 : 0.16));
+    } catch (e) {}
+  }
+  function cue(freqs, dur = 0.1) {
+    if (cfg.pack === "off") return;
+    try { const t = actx().currentTime + 0.01; freqs.forEach((f, i) => tone("square", f, t + i * (dur + 0.04), dur, 0.2)); } catch (e) {}
+  }
+
+  // ================= VOIX =================
+  let voices = [];
+  function loadVoices() {
+    if (!("speechSynthesis" in window)) return;
+    try {
+      voices = speechSynthesis.getVoices().filter(v => /^fr/i.test(v.lang));
+      const sel = $("voiceName"), cur = cfg.voiceName;
+      sel.innerHTML = '<option value="">Voix par défaut</option>' + voices.map(v => `<option value="${v.name.replace(/"/g, "&quot;")}">${v.name} (${v.lang})</option>`).join("");
+      sel.value = cur;
+    } catch (e) {}
+  }
+  if ("speechSynthesis" in window) { loadVoices(); try { speechSynthesis.onvoiceschanged = loadVoices; } catch (e) {} }
+  function speak(text) {
+    if (!("speechSynthesis" in window)) return;
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text); u.lang = "fr-FR"; u.rate = 1.2;
+      const v = voices.find(v => v.name === cfg.voiceName); if (v) u.voice = v;
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  // ================= AFFICHAGE =================
+  const bar = f => { $("bar").style.width = (Math.min(1, Math.max(0, f)) * 100).toFixed(1) + "%"; };
+  const fmt = n => (+n).toFixed(1).replace(".", ",");
+  let toastT;
+  function toast(t, ms = 1400) { const e = $("toast"); e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { e.hidden = true; }, ms); }
+  function label(t) { $("zoneLabel").textContent = t; }
+  // ================= BULLES & BILAN =================
+  const dayOf = ts => { const d = new Date(ts); d.setHours(0, 0, 0, 0); return d.getTime(); };
+  function stats(h = store.get("shadowHistory", [])) {
+    const now = Date.now();
+    const week = h.filter(x => now - x.d < 7 * 864e5).reduce((a, x) => a + (x.secs || 0), 0);
+    const days = new Set(h.map(x => dayOf(x.d)));
+    let streak = 0, d0 = dayOf(now);
+    if (!days.has(d0)) d0 -= 864e5;
+    while (days.has(d0)) { streak++; d0 -= 864e5; }
+    return { week, streak, today: days.has(dayOf(now)) };
+  }
+  const fmtDur = sec => { const m = Math.round(sec / 60); if (sec > 0 && m === 0) return Math.round(sec) + " s"; return m < 60 ? m + " min" : Math.floor(m / 60) + " h " + String(m % 60).padStart(2, "0"); };
+  const jours = n => n + (n > 1 ? " jours" : " jour");
+  function refreshBubbles() {
+    const st = stats();
+    $("weekTime").textContent = fmtDur(st.week);
+    $("streakTxt").textContent = jours(st.streak);
+  }
+  function phrase(st) {
+    if (st.week === 0) return "Une petite séance cette semaine ? 10 minutes suffisent pour relancer la machine.";
+    if (st.streak >= 7) return `${jours(st.streak)} d'affilée : tes appuis te disent merci, continue !`;
+    if (st.streak >= 3) return "Belle régularité, ne casse pas la série !";
+    if (st.week >= 1800) return "Grosse semaine de travail, ça va se voir sur le terrain.";
+    return "Chaque séance compte. On remet ça cette semaine ?";
+  }
+  function summary() {
+    const st = stats();
+    return { title: "Ton shadow de la semaine", body: `${fmtDur(st.week)} de shadow sur 7 jours · série de ${jours(st.streak)}. ${phrase(st)}` };
+  }
+  // Données partagées avec le service worker (appli installée) pour le bilan hebdomadaire en arrière-plan
+  async function syncNotifData() {
+    try {
+      if (!("caches" in window)) return;
+      const c = await caches.open("shadow-data");
+      const sessions = store.get("shadowHistory", []).filter(x => Date.now() - x.d < 90 * 864e5).map(x => ({ d: x.d, secs: x.secs || 0 }));
+      await c.put("summary", new Response(JSON.stringify({ enabled: !!cfg.notif, sessions })));
+    } catch (e) {}
+  }
+  async function lastSent(set) {
+    try { const c = await caches.open("shadow-data"); if (set) return c.put("last", new Response(String(set))); const r = await c.match("last"); return r ? +(await r.text()) : 0; }
+    catch (e) { if (set) store.set("shadowNotifAt", set); return store.get("shadowNotifAt", 0); }
+  }
+  const notifOk = () => "Notification" in window && Notification.permission === "granted";
+  async function showNotif(s) {
+    const reg = await navigator.serviceWorker?.getRegistration?.().catch(() => null);
+    if (reg) return reg.showNotification(s.title, { body: s.body, icon: "icon-192.png", badge: "icon-monochrome-512.png", tag: "shadow-weekly" });
+    new Notification(s.title, { body: s.body });
+  }
+  async function weeklyCheck() {
+    syncNotifData();
+    if (!cfg.notif || !notifOk()) return;
+    const last = await lastSent();
+    if (!last) { lastSent(Date.now()); return; } // premier bilan dans 7 jours
+    if (Date.now() - last < 7 * 864e5) return;
+    try { await showNotif(summary()); await lastSent(Date.now()); } catch (e) {}
+  }
+  const nStatus = t => { $("notifStatus").textContent = t; };
+  const NOT_HERE = "Les notifications fonctionnent dans l'appli installée sur le téléphone, pas dans cet aperçu.";
+  async function enableNotif() {
+    if (!("Notification" in window)) { nStatus(NOT_HERE); return false; }
+    let perm = Notification.permission;
+    if (perm === "default") { try { perm = await Notification.requestPermission(); } catch (e) { perm = "denied"; } }
+    if (perm !== "granted") { nStatus(perm === "denied" ? "Notifications refusées. Autorise-les dans les réglages Android de l'appli, puis recoche la case." : NOT_HERE); return false; }
+    try { const reg = await navigator.serviceWorker?.ready; await reg?.periodicSync?.register("shadow-weekly", { minInterval: 24 * 3600 * 1000 }); } catch (e) {}
+    nStatus("Activé : tu recevras un bilan tous les 7 jours.");
+    return true;
+  }
+  $("notif").addEventListener("change", async e => {
+    if (e.target.checked && !(await enableNotif())) e.target.checked = false;
+    if (!e.target.checked) nStatus("");
+  });
+  $("notifTest").addEventListener("click", async () => {
+    const s = summary();
+    if (await enableNotif()) { try { await showNotif(s); nStatus("Bilan envoyé."); return; } catch (e) {} }
+    toast("Bilan prêt", 900);
+    nStatus("Aperçu du bilan : " + s.body + (notifOk() ? "" : " — " + NOT_HERE));
+  });
+
+  function refreshHome() {
+    refreshBubbles();
+    $("tempoTxt").textContent = fmt(cfg.tempo) + " s";
+    const bits = [cfg.progName || "Libre"];
+    if (cfg.game === "double") bits.push("double · " + ROLE_N[cfg.role].toLowerCase());
+    if (cfg.coach === "manual") bits.push("commande manuelle");
+    if (cfg.coach === "players" && players().length) bits.push(players().length + " joueurs");
+    if (!running) label("Programme : " + bits.join(" · "));
+    const b = $("proBtn"), essai = !BUILD_PRO && !unlocked && !achete && trialLeft() > 0;
+    b.textContent = essai ? "Essai Pro" : premium ? "Pro" : "Passer Pro"; b.classList.toggle("on", premium && !essai);
+    rkDot(); renderHome(bits.join(" · "));
+  }
+  // Accueil et écran Shadow
+  function progInfo() {
+    const r = cfg.rallies, d = +cfg.duration;
+    if (cfg.coach === "manual") return "Tu allumes les zones toi-même";
+    const per = d > 0 ? d : Math.round((cfg.minShots + cfg.maxShots) / 2 * cfg.tempo);
+    const mins = Math.max(1, Math.round((r * (per + 2.1) + (r - 1) * cfg.rest) / 60));
+    const ser = r + (r > 1 ? " séries" : " série") + (d > 0 ? " de " + d + " s" : " de " + cfg.minShots + " à " + cfg.maxShots + " dépl.");
+    return [ser, r > 1 && cfg.rest > 0 ? "repos " + cfg.rest + " s" : "", "environ " + mins + " min"].filter(Boolean).join(" · ");
+  }
+  function renderHome(prog) {
+    const first = !store.get("shadowHistory", []).length && !rkAll().length;
+    $("homeH").hidden = !first;
+    $("homeLead").textContent = first ? "Trois outils pour t'entraîner seul, sans compte et sans connexion. Choisis par où commencer :" : "Que veux-tu faire ?";
+    $("fnShadowSub").textContent = first ? "Commence par un essai : " + progInfo().split(" · ").pop() : "Ton programme : " + prog;
+    $("progTitle").textContent = prog;
+    $("progInfo").textContent = progInfo();
+  }
+  const TIPS = [
+    "Fais un saut d'allègement juste avant que la zone s'allume : tu seras plus rapide.",
+    "Fais un ou deux pas de replacement pour te positionner au centre du jeu.",
+    "Garde la raquette haute devant toi pendant tout le shadow.",
+    "Sur la fente avant, ton genou reste au-dessus du pied, pas plus loin.",
+    "Trois séances de 10 minutes dans la semaine valent mieux qu'une seule d'une heure.",
+    "Accélère la cadence seulement quand tes déplacements restent propres.",
+    "Échauffe tes chevilles, genoux et épaules 5 minutes avant de commencer.",
+    "Pour le réflexe couleurs, place les plots à 2 ou 3 pas du centre.",
+    "Un cordage détendu perd en contrôle bien avant de casser : note la date de pose.",
+    "Bois quelques gorgées d'eau entre les séries, même courtes.",
+    "Souffle avant de frapper et inspire en te replaçant.",
+    "Sois à l'arrêt avant la frappe de l'adversaire."
+  ];
+  let tipI = Math.floor(Date.now() / 864e5) % TIPS.length;
+  const showTip = () => { $("tipTxt").textContent = TIPS[tipI]; };
+  $("tipNext").addEventListener("click", () => { tipI = (tipI + 1) % TIPS.length; showTip(); });
+  showTip();
+  function screen(id) {
+    for (const s of ["home", "hub", "intro"]) $(s).hidden = s !== id;
+    if (id === "hub") { fillForm(); renderHistory(); }
+    if (id !== "hub") $("hubMsg").textContent = "";
+    if (id) { $(id).scrollTop = 0; refreshHome(); }
+  }
+  const players = () => cfg.players.split(",").map(s => s.trim()).filter(Boolean);
+
+  // ================= MINUTERIE =================
+  let gen = 0, paused = false, running = false, manual = false;
+  function sleep(ms, g, onProg) {
+    return new Promise((res, rej) => {
+      let left = ms, last = performance.now();
+      const tick = now => {
+        if (g !== gen) return rej("stop");
+        if (!paused) left -= now - last;
+        last = now;
+        if (onProg) onProg(1 - Math.max(0, left) / ms);
+        if (left <= 0) return res();
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+  }
+
+  // ================= SÉANCE =================
+  let sess = null;
+  const REACT = { off:[0, 0], light:[0.15, 0.1], medium:[0.3, 0.2], vicious:[0.45, 0.3] };
+
+  async function countIn(g, who) {
+    clearAll(); if (cfg.showBase) baseEl.classList.add("on");
+    if (who) { toast("À toi, " + who, 2000); speak("À toi, " + who); }
+    for (const n of [3, 2, 1]) { $("count").textContent = n; cue([523]); await sleep(700, g, bar); }
+    $("count").textContent = ""; baseEl.classList.remove("on");
+  }
+
+  async function session(g) {
+    const list = cfg.coach === "players" ? players() : [];
+    try {
+      for (let r = 1; r <= cfg.rallies; r++) {
+        const tempo0 = cfg.tempo;
+        const tempoNow = () => cfg.pyramid ? Math.max(1, +(tempo0 * Math.pow(0.94, r - 1)).toFixed(2)) : cfg.tempo;
+        const who = list.length ? list[(r - 1) % list.length] : null;
+        $("rallyNo").textContent = r + "/" + cfg.rallies;
+        $("shotNo").textContent = "–";
+        $("tempoTxt").textContent = fmt(tempoNow()) + " s";
+        if (cfg.game === "double" && cfg.role === "rotation") roleNow = "back";
+        await countIn(g, who);
+        const timed = () => +cfg.duration > 0;
+        let n = timed() ? Math.max(1, Math.round(cfg.duration / tempoNow())) : rnd(Math.min(cfg.minShots, cfg.maxShots), Math.max(cfg.minShots, cfg.maxShots));
+        let s = 0, elapsed = 0, prev = null, said10 = false;
+        let nextRot = rnd(3, 6);
+        if (cfg.game === "double") toast(ROLE_N[cfg.role === "rotation" ? roleNow : cfg.role], 1100);
+        $("timeLeft").textContent = timed() ? cfg.duration + " s" : "–";
+        while (true) {
+          const base = tempoNow() * 1000;
+          if (timed()) n = s + Math.max(0, Math.round((cfg.duration * 1000 - elapsed) / base));
+          if (s >= n) break;
+          s++;
+          // rotation en double
+          if (cfg.game === "double" && cfg.role === "rotation" && s > 1 && s === nextRot) {
+            roleNow = roleNow === "back" ? any(["defL", "defR"]) : "back";
+            nextRot = s + rnd(3, 6);
+            draw();
+            toast(ROLE_N[roleNow], 1100); cue([660, 990], 0.08);
+            speak(roleNow === "back" ? "Attaque" : "Défense");
+          }
+          const [jit, fp] = REACT[cfg.reaction] || REACT.off;
+          const T = base * (1 + (Math.random() * 2 - 1) * jit);
+          let z = pick(prev);
+          let feintMs = 0;
+          if (fp && s > 1 && Math.random() < fp) {
+            const fake = z; const real = pick(fake);
+            light(fake, null, true); cue([300], 0.06);
+            feintMs = Math.min(450, T * 0.25);
+            await sleep(feintMs, g);
+            z = real;
+          }
+          prev = z;
+          sess.moves++; sess.secs += T / 1000;
+          if (who) sess.per[who] = (sess.per[who] || 0) + 1;
+          $("shotNo").textContent = s + "/" + n;
+          const stroke = cfg.strokes ? strokeFor(z) : null;
+          light(z, stroke); zoneSound(z);
+          if (cfg.voice === "coup" && stroke) speak(stroke); else if (cfg.voice !== "off") speak(NAMES[z]);
+          const rest = T - feintMs;
+          const tick = f => {
+            if (!timed()) return;
+            const left = Math.max(0, Math.ceil(cfg.duration - (elapsed + feintMs + f * rest) / 1000));
+            $("timeLeft").textContent = left + " s";
+            if (cfg.encourage && !said10 && cfg.duration >= 20 && left === 10) { said10 = true; speak("Encore dix secondes"); }
+          };
+          if (cfg.base) {
+            await sleep(rest * 0.6, g, f => { bar(f * 0.6); tick(f * 0.6); });
+            if (cfg.showBase) showBase(); else clearAll();
+            await sleep(rest * 0.4, g, f => { bar(0.6 + f * 0.4); tick(0.6 + f * 0.4); });
+          } else {
+            await sleep(rest, g, f => { bar(f); tick(f); });
+          }
+          elapsed += T;
+        }
+        $("timeLeft").textContent = "–";
+        clearAll(); cue([392, 523], 0.18);
+        if (cfg.encourage) speak(any(["Bien joué", "Super série", "Respire, on repart", "Excellent"]));
+        if (r < cfg.rallies && cfg.rest > 0) {
+          label("Repos");
+          $("app").classList.remove("live");
+          await sleep(cfg.rest * 1000, g, f => { bar(f); const left = Math.ceil(cfg.rest * (1 - f)); $("count").textContent = left > 0 ? left : ""; });
+          $("count").textContent = "";
+          if (!paused) $("app").classList.add("live");
+        }
+        sess.series = r;
+      }
+      finish(false);
+    } catch (e) { if (e !== "stop") throw e; }
+  }
+
+  let wake = null;
+  async function keepAwake() { try { wake = await navigator.wakeLock?.request("screen"); } catch (e) {} }
+  document.addEventListener("visibilitychange", () => { if (running && document.visibilityState === "visible") keepAwake(); });
+
+  function start() {
+    try { actx().resume(); } catch (e) {}
+    try { document.documentElement.requestFullscreen?.().catch(() => {}); } catch (e) {}
+    keepAwake();
+    gen++; paused = false; running = true;
+    sess = { start: Date.now(), moves:0, secs:0, series:0, per:{}, prog: cfg.progName || "Libre", tempo: cfg.tempo, game: cfg.game };
+    roleNow = "back"; draw();
+    if (cfg.coach === "manual") {
+      manual = true;
+      $("startBtn").disabled = true;
+      $("rallyNo").textContent = "–"; $("shotNo").textContent = "0";
+      label("Touche une zone pour l'allumer");
+      return;
+    }
+    $("startBtn").textContent = "Pause";
+    $("app").classList.add("live");
+    session(gen);
+  }
+  function togglePause() {
+    if (!running) return start();
+    if (manual) return;
+    paused = !paused;
+    $("startBtn").textContent = paused ? "Reprendre" : "Pause";
+    $("app").classList.toggle("live", !paused);
+    if (paused) { $("count").textContent = "II"; label("En pause"); }
+    else if ($("count").textContent === "II") $("count").textContent = "";
+  }
+  function end(text) {
+    gen++;
+    const wasRunning = running;
+    running = false; paused = false; manual = false;
+    clearAll(); bar(0); $("count").textContent = ""; $("toast").hidden = true;
+    $("startBtn").textContent = "Démarrer"; $("startBtn").disabled = false;
+    $("app").classList.remove("live");
+    $("shotNo").textContent = "–"; $("timeLeft").textContent = "–"; $("rallyNo").textContent = "–";
+    try { wake?.release(); } catch (e) {} wake = null;
+    try { speechSynthesis.cancel(); } catch (e) {}
+    if (wasRunning && sess && sess.moves > 0) {
+      const h = store.get("shadowHistory", []);
+      h.push({ d: sess.start, prog: sess.prog, moves: sess.moves, secs: Math.round(sess.secs), tempo: sess.tempo, series: Math.max(sess.series, 1), per: sess.per, game: sess.game });
+      store.set("shadowHistory", h.slice(-500));
+    }
+    sess = null; roleNow = "back"; draw();
+    syncNotifData();
+    refreshHome();
+    if (text) label(text);
+  }
+
+  // Commande manuelle (mode coach)
+  let manualT;
+  function manualTap(e) {
+    const g = e.target.closest("[data-k]"); if (!g) return;
+    const z = g.getAttribute("data-k");
+    if (z === "base") { showBase(); return; }
+    const stroke = cfg.strokes ? strokeFor(z) : null;
+    light(z, stroke); zoneSound(z);
+    if (cfg.voice === "coup" && stroke) speak(stroke); else if (cfg.voice !== "off") speak(NAMES[z]);
+    sess.moves++; sess.secs += cfg.tempo;
+    $("shotNo").textContent = sess.moves;
+    clearTimeout(manualT);
+    manualT = setTimeout(() => { if (manual && current === z) { if (cfg.base && cfg.showBase) showBase(); else clearAll(); } }, cfg.tempo * 600);
+  }
+
+  $("startBtn").addEventListener("click", togglePause);
+  $("stopBtn").addEventListener("click", () => finish(true));
+  // Fin de séance : retour à l'écran Shadow avec le résultat
+  function finish(stopped) {
+    const m = sess ? sess.moves : 0;
+    end(); screen("hub");
+    $("hubMsg").textContent = stopped ? (m ? `Séance arrêtée · ${m} déplacement${m > 1 ? "s" : ""} enregistré${m > 1 ? "s" : ""}.` : "")
+      : `Séance terminée · ${m} déplacements. Bien joué !`;
+  }
+  function launch() { screen(null); start(); }
+  $("fnShadow").addEventListener("click", () => screen("hub"));
+  document.querySelectorAll("[data-back]").forEach(b => b.addEventListener("click", () => screen(b.dataset.back)));
+  $("howBtn").addEventListener("click", () => screen("intro"));
+  $("goBtn").addEventListener("click", () => { if (store.get("shadowIntro", 0)) launch(); else screen("intro"); });
+  $("introGo").addEventListener("click", () => { store.set("shadowIntro", 1); launch(); });
+  $("stage").addEventListener("click", e => { if (manual) return manualTap(e); if (running) togglePause(); });
+
+  // ================= PANNEAUX =================
+  function openSheet(id) { if (running && !paused && !manual) togglePause(); for (const s of ["programs", "premium", "colors", "rackets"]) $(s).hidden = s !== id; }
+  function closeSheets() { for (const s of ["programs", "premium", "colors", "rackets"]) $(s).hidden = true; }
+  document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", closeSheets));
+  $("proBtn").addEventListener("click", () => openPremium());
+  $("progBtn").addEventListener("click", () => { renderPrograms(); openSheet("programs"); });
+  function premiumText() {
+    if (BUILD_PRO) return "Merci d'avoir choisi la version Pro ! Toutes les fonctions sont débloquées.";
+    if (achete) return "Merci ! Ta version Pro est débloquée, à vie.";
+    if (unlocked) return "Version Pro débloquée sur ce téléphone grâce à un code ami.";
+    const n = trialLeft();
+    if (n > 0) return "Essai Pro : encore " + (n > 1 ? n + " jours" : "1 jour") + ". Tout est débloqué pendant l'essai. Ensuite, l'appli garde le programme Libre, 3 séries par séance et 1 raquette. Tu peux garder la Pro dès maintenant : un achat unique, à vie, sans abonnement ni pub.";
+    return "Ton essai Pro est terminé. Rien n'est effacé : tes séances et tes raquettes restent là. Passe à Pro pour tout retrouver : un achat unique, à vie, sans abonnement ni pub.";
+  }
+  function renderBuy() {
+    const own = BUILD_PRO || achete || unlocked;
+    $("buyRow").hidden = own;
+    $("codeField").hidden = own;
+    if (own) return;
+    const b = $("buyBtn");
+    b.textContent = ui.achatEnCours ? "Achat en cours…" : "Passer à Pro · " + (ui.achatPrix || PRICE_LABEL);
+    b.disabled = !!ui.achatEnCours;
+    $("buyNote").textContent = ui.achatDispo ? "Achat unique, sans abonnement." : "Achat unique, sans abonnement. L'achat se fait dans l'appli Shadow installée depuis Google Play (Android).";
+  }
+  function openPremium(reason) {
+    msg("");
+    const why = typeof reason === "string" && !premium ? reason + " " : "";
+    $("premiumIntro").textContent = why + premiumText();
+    renderBuy();
+    openSheet("premium");
+  }
+  const ui = { achatDispo: false, achatPrix: "", achatEnCours: false };
+  $("buyBtn").addEventListener("click", () => {
+    if (ui.achatDispo) { acheter(); return; }
+    window.open(STORE_URL, "_blank", "noopener");
+  });
+  $("codeBtn").addEventListener("click", async () => {
+    if (await tryUnlock($("code").value)) { openPremium(); msg("Code accepté : la version Pro est débloquée sur ce téléphone."); }
+  });
+  /* Lien direct : …/?code=AMI-XXXXX */
+  (() => { let c = null; try { c = new URLSearchParams(location.search).get("code"); } catch (e) {} if (!c || BUILD_PRO) return;
+    try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {}
+    tryUnlock(c).then(ok => { if (ok) toast("Version Pro débloquée", 1800); }); })();
+
+  /* ---- Achat intégré Google Play (seulement dans l'appli Android installée depuis le Play Store) ----
+     Repris de Différé Malin. Le jeton d'achat est envoyé au petit serveur Applis Malines (Cloudflare Worker
+     achats-applismalines), qui le confirme auprès de Google (sans confirmation sous 3 jours, Google rembourse).
+     Rien d'autre n'est envoyé. VERIF_URL vide = achat désactivé (le bouton ouvre la fiche Play).
+     Avant de remplir VERIF_URL : ajouter PLAY_APP à la liste APPLIS du Worker. */
+  const PLAY_BILLING = "https://play.google.com/billing", PLAY_PRODUIT = "pro";
+  const VERIF_URL = "";
+  let playService = null;
+  function setAchete(v) { if (v === achete) return; achete = v; store.set("shadowAchat", v); refreshPremium(); }
+  // Demande au serveur de confirmer l'achat. Renvoie 'ok', 'refus', 'attente' ou 'reseau'.
+  async function verifierAchat(jeton) {
+    if (!VERIF_URL) return "reseau";
+    try {
+      const r = await fetch(VERIF_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ app: PLAY_APP, produit: PLAY_PRODUIT, jeton }) });
+      const j = await r.json().catch(() => ({}));
+      if (j.ok) return "ok"; if (j.raison === "attente") return "attente";
+      if (j.raison === "annule" || j.raison === "inconnu") return "refus"; return "reseau";
+    } catch (e) { return "reseau"; }
+  }
+  async function initAchat() {
+    if (!VERIF_URL || !("getDigitalGoodsService" in window)) return;
+    try { playService = await window.getDigitalGoodsService(PLAY_BILLING); } catch (e) { return; }
+    if (!playService) return;
+    ui.achatDispo = true;
+    try { const [d] = await playService.getDetails([PLAY_PRODUIT]);
+      if (d && d.price) ui.achatPrix = new Intl.NumberFormat("fr-FR", { style: "currency", currency: d.price.currency }).format(d.price.value); } catch (e) {}
+    // Achats déjà faits avec ce compte Google (nouveau téléphone, réinstallation, remboursement)
+    try { const achats = await playService.listPurchases(); const p = achats.find(x => x.itemId === PLAY_PRODUIT);
+      if (p) { setAchete(true); verifierAchat(p.purchaseToken); } else setAchete(false); } catch (e) {}
+    renderBuy();
+  }
+  async function acheter() {
+    if (!playService || ui.achatEnCours) return;
+    msg(""); ui.achatEnCours = true; renderBuy();
+    try {
+      const req = new PaymentRequest([{ supportedMethods: PLAY_BILLING, data: { sku: PLAY_PRODUIT } }], { total: { label: "Total", amount: { currency: "EUR", value: "0" } } });
+      const rep = await req.show(); const jeton = rep.details && rep.details.purchaseToken;
+      const res = jeton ? await verifierAchat(jeton) : "refus";
+      if (res === "ok") { await rep.complete("success"); setAchete(true); msg("Merci ! Toutes les fonctions Pro sont débloquées."); }
+      else if (res === "reseau") { await rep.complete("success"); setAchete(true); msg("Achat enregistré. La confirmation sera refaite à la prochaine ouverture avec Internet."); }
+      else if (res === "attente") { await rep.complete("success"); msg("Paiement en attente chez Google. La Pro se débloquera dès qu'il sera validé."); }
+      else { await rep.complete("fail"); msg("Achat non validé par Google Play. Si tu as été débité, Google te rembourse automatiquement sous quelques jours."); }
+    } catch (e) { msg(e && e.name === "AbortError" ? "" : "Achat impossible pour le moment. Réessaie plus tard."); }
+    ui.achatEnCours = false;
+    $("premiumIntro").textContent = premiumText(); renderBuy();
+  }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && playService) initAchat(); });
+  initAchat();
+  // Fin d'essai pendant que l'appli reste ouverte
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refreshPremium(); });
+
+  // ================= MODE COULEURS (simple) =================
+  const CPAL = [{ n:"Rouge", c:"#E53935" }, { n:"Orange", c:"#FB8C00" }, { n:"Jaune", c:"#FDD835" }, { n:"Vert", c:"#43A047" }, { n:"Bleu", c:"#1E88E5" }, { n:"Blanc", c:"#FFFFFF" }];
+  let col = { sel:[1, 2, 0, 3], moves:12, show:3.5, ...store.get("shadowColors", {}) };
+  const saveCol = () => store.set("shadowColors", col);
+  // Ancien réglage « retour au centre » (supprimé le 17/11/2026) : ajouté à la durée de chaque couleur pour garder le même rythme
+  if ("back" in col) { col.show = Math.min(8, Math.round(((+col.show || 0) + (+col.back || 0)) * 10) / 10) || 3.5; delete col.back; saveCol(); }
+  const inkFor = hex => { const n = parseInt(hex.slice(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, bl = n & 255; return (0.299 * r + 0.587 * g + 0.114 * bl) > 150 ? "#111" : "#fff"; };
+  let cNote = "";
+  function renderColors() {
+    $("cpal").innerHTML = CPAL.map((p, i) => `<button type="button" class="cchip" aria-pressed="${col.sel.includes(i)}" data-ci="${i}"><i style="background:${p.c}"></i>${p.n}</button>`).join("");
+    $("cpalNote").textContent = cNote || `${col.sel.length} couleurs choisies (de 2 à 4). Touche une couleur pour la choisir ou la retirer. Si 4 couleurs sont déjà choisies, touche d’abord celle à retirer, puis la nouvelle.`;
+    cNote = "";
+    $("cMoves").value = col.moves; $("cShow").value = col.show;
+    $("cShowOut").textContent = fmt(col.show) + " s";
+    $("promoTxt").textContent = `Flèches, chiffres, mot piège, deux joueurs à la fois, jusqu'à 8 couleurs sur mesure : tout est dans ${REFLEXE_NAME}, l'appli de réactivité d'Applis Malines, pour tous les sports.`;
+    $("promoLink").textContent = "Découvrir " + REFLEXE_NAME; $("promoLink").href = REFLEXE_URL;
+  }
+  $("colBtn").addEventListener("click", () => { $("cMsg").textContent = ""; renderColors(); openSheet("colors"); });
+  $("cpal").addEventListener("click", e => {
+    const b = e.target.closest("[data-ci]"); if (!b) return;
+    const i = +b.dataset.ci, k = col.sel.indexOf(i);
+    if (k >= 0) { if (col.sel.length > 2) col.sel.splice(k, 1); else cNote = "Il faut au moins 2 couleurs : choisis-en une autre avant de retirer celle-ci."; }
+    else if (col.sel.length < 4) col.sel.push(i);
+    else cNote = `Tu as déjà 4 couleurs : touche d’abord celle à retirer, puis ${CPAL[i].n}.`;
+    saveCol(); renderColors();
+  });
+  [["cShow", "show"]].forEach(([id, key]) => $(id).addEventListener("input", e => { col[key] = +e.target.value; $(id + "Out").textContent = fmt(e.target.value) + " s"; saveCol(); }));
+  $("cMoves").addEventListener("change", e => { col.moves = Math.min(30, Math.max(1, Math.round(+e.target.value || 12))); e.target.value = col.moves; saveCol(); });
+  let cTok = 0, cLive = false, cDone = 0;
+  const cWait = (ms, t) => new Promise((res, rej) => setTimeout(() => (t === cTok ? res() : rej("stop")), ms));
+  function cShowScreen(bg, fg, html, hint) { const o = $("colorRun"); o.style.background = bg; o.style.color = fg; o.innerHTML = html + (hint ? `<span class="cHint">${hint}</span>` : ""); }
+  async function colorRun() {
+    if (running) end();
+    const t = ++cTok; cLive = true; closeSheets();
+    try { actx().resume(); } catch (e) {}
+    keepAwake();
+    try { document.documentElement.requestFullscreen?.().catch(() => {}); } catch (e) {}
+    $("colorRun").hidden = false;
+    let prev = -1; cDone = 0;
+    try {
+      for (const n of [3, 2, 1]) { cShowScreen("#05080f", "#fff", `<b class="cBig">${n}</b>`, "Touche pour arrêter"); cue([523]); await cWait(800, t); }
+      for (let i = 0; i < col.moves; i++) {
+        let k; do { k = col.sel[Math.floor(Math.random() * col.sel.length)]; } while (k === prev && col.sel.length > 1);
+        prev = k; const p = CPAL[k];
+        cShowScreen(p.c, inkFor(p.c), `<span class="sr" role="status">${p.n}</span>`);
+        cue([880], 0.09); try { navigator.vibrate?.(80); } catch (e) {}
+        if (cfg.voice !== "off") speak(p.n);
+        cDone++;
+        await cWait(col.show * 1000, t);
+      }
+      cFinish(cDone, false);
+    } catch (e) { if (e !== "stop") throw e; }
+  }
+  function cFinish(done, stopped) {
+    cTok++; cLive = false;
+    try { wake?.release(); } catch (e) {} wake = null;
+    try { document.fullscreenElement && document.exitFullscreen(); } catch (e) {}
+    if (stopped) { // toucher l'écran : retour direct au panneau Couleurs
+      $("colorRun").hidden = true; $("colorRun").innerHTML = "";
+      renderColors(); openSheet("colors");
+      $("cMsg").textContent = `Série arrêtée · ${done} couleur${done > 1 ? "s" : ""} affichée${done > 1 ? "s" : ""}.`;
+      return;
+    }
+    cShowScreen("var(--bg)", "var(--ink)", `<div class="cEnd"><h2>${stopped ? "Série arrêtée" : "Série terminée"}</h2><p>${done} déplacement${done > 1 ? "s" : ""} aux couleurs.</p>
+      <button type="button" class="primary" id="cAgain">Relancer</button><button type="button" id="cClose">Modifier les réglages</button><button type="button" class="ghost" id="cHome">Revenir à l&#39;accueil</button>
+      <div class="promo"><span>Plus de modes de réactivité dans ${REFLEXE_NAME}.</span><a class="btnLink ghost" href="${REFLEXE_URL}" target="_blank" rel="noopener">Découvrir ${REFLEXE_NAME}</a></div></div>`);
+  }
+  $("cGo").addEventListener("click", () => { $("cMsg").textContent = ""; colorRun(); });
+  $("colorRun").addEventListener("click", e => {
+    if (cLive) { cFinish(cDone, true); return; }
+    if (e.target.id === "cAgain") colorRun();
+    if (e.target.id === "cClose") { $("colorRun").hidden = true; renderColors(); openSheet("colors"); }
+    if (e.target.id === "cHome") { $("colorRun").hidden = true; closeSheets(); screen("home"); }
+  });
+
+  // ================= MES RAQUETTES =================
+  // shadowRackets = [{ id, name, target, sessions, list:[{ d, str, kg, price, note, brk }] }] ; tension toujours en kg.
+  // Gratuit : 1 raquette (toutes ses fonctions). Pro : illimité. Repasser en gratuit n'efface rien : seul l'ajout est bloqué.
+  const RK_KEY = "shadowRackets", KG_LBS = 2.2046, RK_TARGET = 50;
+  const RK_PRO_TXT = "Plusieurs raquettes ? Suis-les toutes avec la version Pro.";
+  const rkAll = () => { const a = store.get(RK_KEY, []); return Array.isArray(a) ? a : []; };
+  const rkSave = a => { store.set(RK_KEY, a); rkDot(); };
+  let rkUnit = store.get("shadowUnit", "kg") === "lbs" ? "lbs" : "kg";
+  const pad2 = n => String(n).padStart(2, "0");
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; };
+  const dFr = s => { const [y, m, d] = String(s || "").split("-"); return d ? `${d}/${m}/${y}` : "–"; };
+  const daysSince = s => { const [y, m, d] = String(s || "").split("-").map(Number); return d ? Math.max(0, Math.round((dayOf(Date.now()) - new Date(y, m - 1, d).getTime()) / 864e5)) : 0; };
+  const parseNum = v => { const s = String(v ?? "").replace(/\s/g, "").replace(",", "."); if (!s) return null; const n = Number(s); return isFinite(n) ? n : NaN; };
+  const tens = (kg, u = rkUnit) => u === "lbs" ? fmt(kg * KG_LBS) + " lbs" : fmt(kg) + " kg";
+  const tensBoth = kg => `${tens(kg)} (${tens(kg, rkUnit === "kg" ? "lbs" : "kg")})`;
+  const euros = p => (Number.isInteger(p) ? String(p) : p.toFixed(2).replace(".", ",")) + " €";
+  const lastStr = r => r && Array.isArray(r.list) && r.list.length ? r.list[r.list.length - 1] : null;
+  const ago = d => d < 7 ? d + " j" : Math.floor(d / 7) + " sem.";
+  const plural = (n, w) => `${n} ${w}${n > 1 ? "s" : ""}`;
+  const rkMonths = () => [1,2,3,4,6,12].includes(+cfg.rkMonths) ? +cfg.rkMonths : 3;
+  const rkMaxDays = () => Math.round(rkMonths() * 30.44);
+  // Catalogue indicatif des cordages (marque > modèles). « Autre » permet toujours de saisir un nom libre.
+  const RK_CAT = {
+    "Ashaway": ["ZyMax 62 Fire","ZyMax 65","ZyMax 66 Fire","Rally 21 Fire","Micropower"],
+    "Babolat": ["iFeel 66","iFeel 68","iFeel 70"],
+    "Gosen": ["G-Tone 5","G-Tone 9"],
+    "Kizuna": ["Z58","Z61","Z63X","Z65 Premium","Z69 Premium"],
+    "Li-Ning": ["No.1","No.5","No.7"],
+    "Perfly": ["BST 900"],
+    "Victor": ["VBS-61","VBS-63","VBS-66N","VBS-68","VBS-68P","VBS-69N","VBS-70"],
+    "Yonex": ["BG65","BG65 Titanium","BG66 Ultimax","BG66 Force","BG68 Titanium","BG70 Pro","BG80","BG80 Power",
+      "Exbolt 63","Exbolt 65","Exbolt 68","Nanogy 95","Nanogy 98","Nanogy 99","Aerobite","Aerobite Boost","Aerosonic"],
+  };
+  // Cordages ajoutés à la main : shadowStrings = [{ b, m }], fusionnés au catalogue sous leur marque.
+  const RK_CUSTOM = "shadowStrings", RK_USED = "__used", RK_OTHER = "__other";
+  const frSort = (a, b) => a.localeCompare(b, "fr", { sensitivity: "base" });
+  const rkCustom = () => { const a = store.get(RK_CUSTOM, []); return Array.isArray(a) ? a.filter(x => x && typeof x.b === "string" && typeof x.m === "string" && x.b && x.m) : []; };
+  const rkKey = (c, b) => Object.keys(c).find(x => x.toLowerCase() === String(b).toLowerCase());
+  function rkCatAll() {
+    const c = {}; for (const b in RK_CAT) c[b] = [...RK_CAT[b]];
+    const extra = {};
+    for (const { b, m } of rkCustom()) { const k = rkKey(c, b) || b; c[k] ||= []; extra[k] ||= [];
+      if (!c[k].some(x => x.toLowerCase() === m.toLowerCase())) { c[k].push(m); extra[k].push(m); } }
+    for (const k in extra) if (RK_CAT[k]) c[k] = [...RK_CAT[k], ...extra[k].sort(frSort)]; else c[k].sort(frSort);
+    return c;
+  }
+  let rkC = rkCatAll();
+  const rkUsed = () => { const u = new Set(); for (const r of rkAll()) for (const x of (Array.isArray(r.list) ? r.list : [])) if (x.str) u.add(x.str); return [...u].sort(frSort); };
+  const rkFindCat = str => { const t = String(str).trim().toLowerCase(); for (const b in rkC) for (const m of rkC[b]) if (`${b} ${m}`.toLowerCase() === t) return [b, m]; return null; };
+  const opt = (v, t) => `<option value="${esc(v)}">${esc(t)}</option>`;
+  function rkFillModels(sel) {
+    const b = $("rkBrand").value, list = b === RK_USED ? rkUsed() : rkC[b] || [];
+    $("rkModelField").hidden = !list.length;
+    $("rkModel").innerHTML = list.map(m => opt(m, m)).join("") + (rkC[b] ? opt(RK_OTHER, "Autre modèle (à écrire)") : "");
+    if (sel != null) $("rkModel").value = sel;
+    rkSyncStr();
+  }
+  let rkPrev = "";
+  function rkSyncStr() {
+    const b = $("rkBrand").value, m = $("rkModel").value;
+    const freeB = b === RK_OTHER, freeM = !!rkC[b] && m === RK_OTHER;
+    $("rkFreeBrandField").hidden = !freeB; $("rkFreeModelField").hidden = !(freeB || freeM);
+    if (freeB || freeM) $("rkStr").value = [freeB ? (rkKey(rkC, $("rkFreeBrand").value.trim()) || $("rkFreeBrand").value.trim()) : b, $("rkFreeModel").value.trim()].filter(Boolean).join(" ");
+    else $("rkStr").value = !b ? "" : b === RK_USED ? m : `${b} ${m}`;
+    const cur = $("rkStr").value.trim();
+    $("rkWhyField").hidden = !(rkPrev && cur && cur.toLowerCase() !== rkPrev.toLowerCase());
+  }
+  function rkSetStr(str) {
+    rkC = rkCatAll();
+    const used = rkUsed();
+    $("rkBrand").innerHTML = opt("", "Non précisé") + (used.length ? opt(RK_USED, "Déjà utilisés") : "") + Object.keys(rkC).sort((a, b) => (b === "Yonex") - (a === "Yonex") || frSort(a, b)).map(b => opt(b, b)).join("") + opt(RK_OTHER, "Autre marque (à écrire)");
+    $("rkFreeBrand").value = ""; $("rkFreeModel").value = "";
+    str = String(str || "").trim();
+    const c = str && rkFindCat(str);
+    if (!str) { $("rkBrand").value = ""; rkFillModels(); }
+    else if (c) { $("rkBrand").value = c[0]; rkFillModels(c[1]); }
+    else if (used.includes(str)) { $("rkBrand").value = RK_USED; rkFillModels(str); }
+    else { $("rkBrand").value = RK_OTHER; $("rkFreeModel").value = str; rkFillModels(); }
+  }
+  const ST_TXT = { ok:"OK", soon:"Bientôt", due:"À recorder" };
+  function rkState(r) {
+    const l = lastStr(r), days = l ? daysSince(l.d) : 0, target = r.target || RK_TARGET;
+    const p = Math.max((r.sessions || 0) / target, days / rkMaxDays());
+    return { l, days, target, p, st: p >= 1 ? "due" : p >= 0.8 ? "soon" : "ok" };
+  }
+  function rkDot() {
+    const all = rkAll(), st = all.map(r => rkState(r).st), n = st.filter(x => x === "due").length, e = $("fnRkSub");
+    if (!all.length) { e.className = ""; e.textContent = "Ajoute ta première raquette"; }
+    else if (n) { e.className = "pill due"; e.textContent = n + " à recorder"; }
+    else if (st.includes("soon")) { e.className = "pill soon"; e.textContent = "Bientôt à recorder"; }
+    else { e.className = "pill ok"; e.textContent = all.length > 1 ? "Cordages à jour" : "Cordage à jour"; }
+  }
+  const rkMsg = t => { $("rkMsg").textContent = t || ""; };
+  const rkOpen = new Set();
+  let rkDel = null, rkEdit = null;
+
+  function rkCard(r) {
+    const s = rkState(r), l = s.l, n = r.sessions || 0;
+    const strLine = l ? [l.str ? esc(l.str) : "Cordage non précisé", l.kg != null ? tens(l.kg) : "", dFr(l.d)].filter(Boolean).join(" · ") : "Pas encore de cordage noté";
+    const list = Array.isArray(r.list) ? r.list : [], breaks = list.filter(x => x.brk).length;
+    const open = rkOpen.has(r.id), del = rkDel === r.id;
+    const hist = !open ? "" : `<ul class="rkHist">${list.slice().reverse().map(x =>
+        `<li><b>${dFr(x.d)}</b> · ${[x.str ? esc(x.str) : "", x.kg != null ? tens(x.kg) : "", x.price != null ? euros(x.price) : ""].filter(Boolean).join(" · ") || "—"}${x.brk ? ' · <span class="brk">après une casse</span>' : ""}${x.why ? `<br><span>Changement : ${esc(x.why)}</span>` : ""}${x.note ? `<br><span>${esc(x.note)}</span>` : ""}</li>`).join("")}</ul>
+      <p>${plural(list.length, "cordage")} · ${plural(breaks, "casse")}</p>`;
+    return `<article class="rk ${s.st}" data-id="${esc(String(r.id))}">
+      <div class="rkTop"><b>${esc(r.name)}</b><span class="pill ${s.st}">${ST_TXT[s.st]}</span></div>
+      <p class="rkStr">${strLine}</p>
+      <div class="rkBar" role="progressbar" aria-label="Usure du cordage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(Math.min(1, s.p) * 100)}"><i style="width:${Math.min(100, s.p * 100).toFixed(0)}%"></i></div>
+      <p class="rkCount">${plural(n, "séance")} / ${s.target}${l ? " · " + ago(s.days) : ""}</p>
+      <div class="rkPlus"><button type="button" class="primary" data-act="plus">+1 séance</button><button type="button" data-act="minus" aria-label="Retirer une séance"${n ? "" : " disabled"}>−</button></div>
+      <div class="rkActs">
+        <button type="button" data-act="restring">Recordée</button>
+        <button type="button" data-act="sheet">Fiche cordeur</button>
+        <button type="button" data-act="hist" aria-expanded="${open}">Historique</button>
+        <button type="button" data-act="del" class="ghost${del ? " warn" : ""}">${del ? "Confirmer" : "Supprimer"}</button>
+      </div>
+      ${del ? '<p class="rkWarn">Touche encore « Confirmer » pour supprimer cette raquette et tout son historique.</p>' : ""}
+      ${hist}
+    </article>`;
+  }
+  function renderRackets() {
+    const a = rkAll(), canAdd = premium || a.length < 1;
+    rkEdit = null;
+    $("rkForm").hidden = true; $("rkListWrap").hidden = false;
+    $("rkList").innerHTML = a.length ? a.map(rkCard).join("") : "<p>Aucune raquette pour l'instant. Ajoute ta raquette pour savoir quand la faire recorder.</p>";
+    $("rkAdd").innerHTML = "+ Ajouter une raquette" + (canAdd ? "" : ' <span class="pro">PRO</span>');
+    $("rkProNote").textContent = premium ? "" : canAdd ? "Version gratuite : 1 raquette. Raquettes illimitées avec la version Pro." : RK_PRO_TXT;
+    $("rkProNote").hidden = premium;
+    $("rkTip").textContent = `Repère : recorde après environ 50 séances, ou au plus tard au bout de ${rkMonths()} mois, car le cordage se détend même sans jouer. Tu peux changer l'objectif de séances de chaque raquette, et le délai juste en dessous.`;
+  }
+  const rkFocus = (id, act) => { const c = [...$("rkList").querySelectorAll("[data-id]")].find(x => x.dataset.id === id); c?.querySelector(`[data-act="${act}"]`)?.focus(); };
+
+  function rkForm(mode, r) {
+    rkEdit = { mode, id: r ? r.id : null };
+    const src = r ? lastStr(r) : lastStr(rkAll().slice(-1)[0]);
+    rkPrev = mode === "new" ? "" : String(src?.str || "").trim();
+    $("rkWhy").value = ""; $("rkWhyPrev").textContent = rkPrev ? "Cordage précédent : " + rkPrev : "";
+    $("rkFormTitle").textContent = mode === "new" ? "Nouvelle raquette" : "Recordage · " + r.name;
+    $("rkNameField").hidden = mode !== "new"; $("rkBrkField").hidden = mode === "new";
+    $("rkName").value = ""; $("rkDate").value = today(); $("rkDate").max = today();
+    $("rkStr").value = ""; rkSetStr(src?.str);
+    $("rkUnit").value = rkUnit;
+    $("rkKg").value = src?.kg != null ? fmt(rkUnit === "lbs" ? src.kg * KG_LBS : src.kg) : "";
+    $("rkTarget").value = r?.target || RK_TARGET;
+    $("rkPrice").value = ""; $("rkBrk").checked = false; $("rkNoteIn").value = "";
+    $("rkErr").textContent = ""; rkMsg("");
+    $("rkListWrap").hidden = true; $("rkForm").hidden = false;
+    $("rackets").scrollTop = 0;
+    (mode === "new" ? $("rkName") : $("rkDate")).focus();
+  }
+  $("rkBrand").addEventListener("change", () => { $("rkFreeBrand").value = ""; $("rkFreeModel").value = ""; rkFillModels(); });
+  $("rkModel").addEventListener("change", () => { $("rkFreeModel").value = ""; rkSyncStr(); });
+  ["rkFreeBrand", "rkFreeModel"].forEach(id => $(id).addEventListener("input", rkSyncStr));
+  $("rkUnit").addEventListener("change", e => {
+    const nu = e.target.value, v = parseNum($("rkKg").value);
+    if (v != null && !isNaN(v) && nu !== rkUnit) $("rkKg").value = fmt(nu === "lbs" ? v * KG_LBS : v / KG_LBS);
+    rkUnit = nu; store.set("shadowUnit", nu);
+  });
+  $("rkCancel").addEventListener("click", () => { const id = rkEdit?.id; renderRackets(); id ? rkFocus(id, "restring") : $("rkAdd").focus(); });
+  $("rkForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const err = (t, id) => { $("rkErr").textContent = t; $(id).focus(); };
+    const a = rkAll(), isNew = rkEdit?.mode === "new";
+    const r = isNew ? null : a.find(x => x.id === rkEdit?.id);
+    if (!isNew && !r) return renderRackets();
+    const name = $("rkName").value.trim();
+    if (isNew && !name) return err("Donne un nom à ta raquette.", "rkName");
+    const d = $("rkDate").value;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return err("Choisis la date du cordage.", "rkDate");
+    if (d > today()) return err("La date du cordage ne peut pas être dans le futur.", "rkDate");
+    rkSyncStr();
+    const freeB = $("rkBrand").value === RK_OTHER, freeM = !!rkC[$("rkBrand").value] && $("rkModel").value === RK_OTHER;
+    const fb = freeB ? (rkKey(rkC, $("rkFreeBrand").value.trim()) || $("rkFreeBrand").value.trim()) : $("rkBrand").value, fm = $("rkFreeModel").value.trim();
+    if (freeB && fm && !fb) return err("Indique la marque du cordage.", "rkFreeBrand");
+    if ((freeB || freeM) && fb && !fm) return err("Indique le nom du modèle.", "rkFreeModel");
+    const t = parseNum($("rkKg").value);
+    const kg = t == null ? null : rkUnit === "lbs" ? t / KG_LBS : t;
+    if (kg != null && (isNaN(kg) || kg < 4 || kg > 20)) return err("Tension inattendue : vérifie le nombre et l'unité (kg ou lbs).", "rkKg");
+    const tg = parseNum($("rkTarget").value);
+    if (tg == null || isNaN(tg) || tg < 5 || tg > 300) return err("Objectif : entre 5 et 300 séances.", "rkTarget");
+    const price = parseNum($("rkPrice").value);
+    if (price != null && (isNaN(price) || price < 0)) return err("Prix : un nombre, par exemple 18 ou 18,50.", "rkPrice");
+    const entry = { d, str: $("rkStr").value.trim(), kg: kg == null ? null : Math.round(kg * 1000) / 1000,
+      price: price == null ? null : Math.round(price * 100) / 100, note: $("rkNoteIn").value.trim(), why: $("rkWhyField").hidden ? "" : $("rkWhy").value.trim(), brk: !isNew && $("rkBrk").checked };
+    let id;
+    if (isNew) {
+      if (!premium && a.length >= 1) return openPremium(RK_PRO_TXT);
+      id = "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      a.push({ id, name: name.slice(0, 40), target: Math.round(tg), sessions: 0, list: [entry] });
+    } else {
+      id = r.id;
+      r.list = (Array.isArray(r.list) ? r.list : []).concat(entry).sort((x, y) => x.d < y.d ? -1 : x.d > y.d ? 1 : 0);
+      r.sessions = 0; r.target = Math.round(tg);
+    }
+    if ((freeB || freeM) && fb && fm && !rkFindCat(`${fb} ${fm}`)) store.set(RK_CUSTOM, rkCustom().concat({ b: fb, m: fm }));
+    rkSave(a); renderRackets();
+    rkMsg(isNew ? "Raquette ajoutée. Touche « +1 séance » après chaque séance de jeu." : "Recordage noté : compteur remis à 0.");
+    rkFocus(id, "plus");
+  });
+
+  async function rkShare(r) {
+    const l = lastStr(r) || {};
+    const lines = ["Raquette : " + r.name];
+    if (l.str) lines.push("Cordage : " + l.str);
+    if (l.kg != null) lines.push("Tension : " + tensBoth(l.kg));
+    if (l.d) lines.push("Dernier cordage : " + dFr(l.d));
+    if (l.note) lines.push("Note : " + l.note);
+    const text = lines.join("\n");
+    if (navigator.share) {
+      try { await navigator.share({ title: "Fiche cordeur", text }); rkMsg("Fiche cordeur partagée."); return; }
+      catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    try { await navigator.clipboard.writeText(text); rkMsg("Fiche cordeur copiée : colle-la dans un message à ton cordeur."); }
+    catch (e) { rkMsg("Copie impossible ici. Recopie la fiche : " + lines.join(" / ")); }
+  }
+
+  $("rkBtn").addEventListener("click", () => { rkDel = null; rkMsg(""); $("rkMonths").value = rkMonths(); renderRackets(); openSheet("rackets"); });
+  $("rkAdd").addEventListener("click", () => {
+    if (!premium && rkAll().length >= 1) return openPremium(RK_PRO_TXT);
+    rkDel = null; rkForm("new");
+  });
+  $("rkList").addEventListener("click", e => {
+    const b = e.target.closest("[data-act]"); if (!b) return;
+    const a = rkAll(), id = b.closest("[data-id]").dataset.id, r = a.find(x => x.id === id); if (!r) return;
+    const act = b.dataset.act;
+    if (act !== "del") rkDel = null;
+    rkMsg("");
+    if (act === "plus" || act === "minus") {
+      r.sessions = Math.max(0, (r.sessions || 0) + (act === "plus" ? 1 : -1));
+      rkSave(a); renderRackets(); rkFocus(id, act === "minus" && !r.sessions ? "plus" : act);
+      const s = rkState(r);
+      rkMsg(`${r.name} : ${plural(r.sessions, "séance")} / ${s.target}` + (act === "plus" && s.st === "due" ? ". Il est temps de la faire recorder !" : "."));
+      if (act === "plus") { try { navigator.vibrate?.(30); } catch (err) {} }
+    } else if (act === "restring") rkForm("restring", r);
+    else if (act === "sheet") rkShare(r);
+    else if (act === "hist") { rkOpen.has(id) ? rkOpen.delete(id) : rkOpen.add(id); renderRackets(); rkFocus(id, "hist"); }
+    else if (act === "del") {
+      if (rkDel !== id) { rkDel = id; renderRackets(); rkFocus(id, "del"); return; }
+      rkDel = null; rkOpen.delete(id);
+      rkSave(a.filter(x => x.id !== id)); renderRackets();
+      rkMsg(`${r.name} supprimée.`); $("rkAdd").focus();
+    }
+  });
+
+  // Verrous Pro
+  function applyLocks() {
+    document.querySelectorAll("option[data-pro]").forEach(o => {
+      o.dataset.base = o.dataset.base || o.textContent;
+      o.disabled = !premium; o.textContent = o.dataset.base + (premium ? "" : " · PRO");
+    });
+    document.querySelectorAll("[data-protag]").forEach(t => { t.hidden = premium; });
+    document.querySelectorAll("div[data-pro]").forEach(d => {
+      d.classList.toggle("locked", !premium);
+      d.querySelectorAll("input,select,button").forEach(i => { i.disabled = !premium; });
+    });
+  }
+  document.querySelectorAll("div[data-pro]").forEach(d => d.addEventListener("click", () => { if (!premium) openPremium(); }));
+
+  // Programmes
+  function renderPrograms() {
+    const cur = cfg.prog;
+    $("progCards").innerHTML = PROGRAMS.map(p => {
+      const s = { ...cfg, ...p.set };
+      const info = p.id === "libre" ? "Réglages actuels" : `${s.rallies} × ${s.duration} s · ${fmt(s.tempo)} s · repos ${s.rest} s`;
+      const locked = !p.free && !premium;
+      return `<button type="button" class="card${cur === p.id ? " cur" : ""}" data-prog="${p.id}"><b>${p.name}${locked ? ' <span class="pro">PRO</span>' : ""}</b><span>${p.desc}</span><em>${info}</em></button>`;
+    }).join("");
+    const mine = store.get("shadowMine", []);
+    $("mineList").innerHTML = !premium
+      ? '<p>Enregistre tes réglages favoris et relance-les en un geste avec la version Pro.</p>'
+      : mine.length ? mine.map((m, i) => `<div class="mineRow"><span>${esc(m.name)}</span><button type="button" data-load="${i}">Charger</button><button type="button" class="ghost" data-del="${i}">Supprimer</button></div>`).join("")
+      : '<p>Aucune séance enregistrée pour l\'instant.</p>';
+    applyLocks();
+  }
+  const esc = s => s.replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+  $("progCards").addEventListener("click", e => {
+    const b = e.target.closest("[data-prog]"); if (!b) return;
+    const p = PROGRAMS.find(x => x.id === b.dataset.prog);
+    if (!p.free && !premium) return openPremium();
+    if (p.id === "libre") cfg = { ...cfg, prog:"libre", progName:"Libre", zones:null, alt:false, pyramid:false };
+    else cfg = { ...cfg, strokes:false, reaction:"off", ...p.set, prog:p.id, progName:p.name, zones:p.zones || null, alt:!!p.alt, pyramid:!!p.pyramid };
+    if (!premium) sanitize();
+    save(); draw(); refreshHome(); closeSheets();
+  });
+  $("mineList").addEventListener("click", e => {
+    const mine = store.get("shadowMine", []);
+    const l = e.target.closest("[data-load]"), d = e.target.closest("[data-del]");
+    if (l) { const m = mine[+l.dataset.load]; cfg = { ...cfg, ...m.cfg, progName:m.name, prog:"perso" }; save(); draw(); refreshHome(); closeSheets(); }
+    if (d) { mine.splice(+d.dataset.del, 1); store.set("shadowMine", mine); renderPrograms(); }
+  });
+  $("saveBtn").addEventListener("click", () => {
+    if (!premium) return openPremium();
+    const name = $("saveName").value.trim(); if (!name) { $("saveName").focus(); return; }
+    const mine = store.get("shadowMine", []);
+    const { prog, progName, ...snap } = cfg;
+    mine.push({ name, cfg: snap }); store.set("shadowMine", mine);
+    cfg.progName = name; cfg.prog = "perso"; save(); refreshHome();
+    $("saveName").value = ""; renderPrograms();
+  });
+
+  // Historique
+  let clearArmed = false;
+  function renderHistory() {
+    const h = store.get("shadowHistory", []);
+    clearArmed = false; $("clearConfirm").hidden = true;
+    const now = Date.now(), week = h.filter(x => now - x.d < 7 * 864e5);
+    const best = h.length ? Math.min(...h.map(x => x.tempo)) : null;
+    const streak = stats(h).streak;
+    const kp = [[week.reduce((a, x) => a + x.moves, 0), "Dépl. sur 7 jours"], [week.length, "Séances sur 7 jours"], [best ? fmt(best) + " s" : "–", "Meilleure cadence"], [streak, "Jours d'affilée"]];
+    $("kpis").innerHTML = kp.map(([v, l]) => `<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join("");
+    if (!premium) {
+      $("kpis").innerHTML = kp.slice(0, 2).map(([v, l]) => `<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join("");
+      $("chartBox").innerHTML = "";
+      $("histLock").innerHTML = '<div class="lockNote">Version gratuite : 3 dernières séances. La <b>version Pro</b> garde tout l\'historique, le graphique de progression, la meilleure cadence et les jours d\'affilée.</div>';
+      $("histLock").onclick = openPremium;
+    } else { $("histLock").innerHTML = ""; $("histLock").onclick = null; $("chartBox").innerHTML = chart(h.slice(-14)); }
+    const rows = (premium ? h : h.slice(-3)).slice().reverse();
+    $("histRows").innerHTML = rows.length ? rows.map(x => {
+      const dt = new Date(x.d).toLocaleDateString("fr-FR", { day:"2-digit", month:"2-digit" }) + " " + new Date(x.d).toLocaleTimeString("fr-FR", { hour:"2-digit", minute:"2-digit" });
+      const per = x.per && Object.keys(x.per).length ? " · " + Object.entries(x.per).map(([n, v]) => `${esc(n)} ${v}`).join(", ") : "";
+      return `<tr><td>${dt}</td><td>${esc(x.prog)}${per}</td><td class="n">${x.moves}</td><td class="n">${fmt(x.tempo)} s</td><td class="n">${Math.floor(x.secs / 60)}:${String(x.secs % 60).padStart(2, "0")}</td></tr>`;
+    }).join("") : '<tr><td colspan="5">Aucune séance pour l\'instant. Lance ton premier shadow !</td></tr>';
+  }
+  function chart(h) {
+    if (!h.length) return "";
+    const Wc = 520, Hc = 170, pl = 34, pb = 22, pt = 10, n = h.length;
+    const max = Math.max(...h.map(x => x.moves));
+    const step = max <= 20 ? 5 : max <= 60 ? 10 : max <= 150 ? 25 : 50;
+    const top = Math.ceil(max / step) * step;
+    const sy = v => pt + (Hc - pt - pb) * (1 - v / top);
+    const bw = (Wc - pl - 8) / Math.max(n, 7);
+    let s = `<svg viewBox="0 0 ${Wc} ${Hc}" role="img" aria-label="Déplacements des ${n} dernières séances">`;
+    for (let v = 0; v <= top; v += step) s += `<line class="grid" x1="${pl}" x2="${Wc - 4}" y1="${sy(v)}" y2="${sy(v)}"/><text x="${pl - 6}" y="${sy(v) + 4}" text-anchor="end">${v}</text>`;
+    h.forEach((x, i) => {
+      const xx = pl + 4 + i * bw, y = sy(x.moves);
+      s += `<rect class="barR" x="${xx}" y="${y}" width="${bw * 0.7}" height="${sy(0) - y}" rx="3"/>`;
+      if (i === 0 || i === n - 1) s += `<text x="${xx + bw * 0.35}" y="${Hc - 6}" text-anchor="middle">${new Date(x.d).toLocaleDateString("fr-FR", { day:"2-digit", month:"2-digit" })}</text>`;
+    });
+    return `<div class="chart"><p style="margin:0 0 6px">Déplacements par séance (${n} dernières)</p>${s}</svg></div>`;
+  }
+  $("clearHist").addEventListener("click", () => {
+    if (!clearArmed) { clearArmed = true; $("clearConfirm").hidden = false; return; }
+    store.set("shadowHistory", []); renderHistory(); refreshHome(); syncNotifData();
+  });
+
+  // Réglages
+  const FIELDS = ["duration","tempo","minShots","maxShots","rest","rallies","mode","size","courtColor","game","role","reaction","coach","players","pack","voice","voiceName"];
+  const CHECKS = ["showBase","base","mirror","strokes","zoneCode","encourage","notif"];
+  function fillForm() {
+    nStatus("");
+    applyLocks();
+    for (const f of FIELDS) $(f).value = cfg[f];
+    for (const c of CHECKS) $(c).checked = !!cfg[c];
+    $("tempoOut").textContent = fmt(cfg.tempo) + " s";
+    $("rallies").max = premium ? 100 : 3;
+    $("ralliesNote").textContent = premium ? "" : "Version gratuite : 3 séries par séance. Illimité avec la version Pro.";
+    sync();
+  }
+  function sync() {
+    const d = +$("duration").value, t = +$("tempo").value;
+    $("shotsField").hidden = d !== 0;
+    $("durInfo").textContent = d ? `Soit ${Math.max(1, Math.round(d / t))} déplacements par série à ${fmt(t)} s.` : "La série s'arrête au nombre de déplacements choisi.";
+    $("roleField").hidden = $("game").value !== "double";
+    $("playersField").hidden = $("coach").value !== "players";
+  }
+  ["duration","game","coach"].forEach(id => $(id).addEventListener("change", sync));
+  $("tempo").addEventListener("input", e => { $("tempoOut").textContent = fmt(e.target.value) + " s"; sync(); });
+  $("testSound").addEventListener("click", () => {
+    try { actx().resume(); } catch (e) {}
+    const keep = { pack: cfg.pack, zoneCode: cfg.zoneCode };
+    cfg.pack = $("pack").value; cfg.zoneCode = $("zoneCode").checked;
+    ["AG","AD","MG","MD","FG","FD"].forEach((z, i) => setTimeout(() => zoneSound(z), i * 650));
+    setTimeout(() => Object.assign(cfg, keep), 6 * 650);
+  });
+  function applyForm() {
+    const num = (id, a, b) => Math.min(b, Math.max(a, Math.round(+$(id).value || 0)));
+    const before = JSON.stringify({ z:cfg.zones, d:cfg.duration, t:cfg.tempo, r:cfg.rallies, rest:cfg.rest });
+    cfg.duration = +$("duration").value; cfg.tempo = +$("tempo").value;
+    cfg.minShots = num("minShots", 1, 60); cfg.maxShots = num("maxShots", 1, 60);
+    if (cfg.minShots > cfg.maxShots) [cfg.minShots, cfg.maxShots] = [cfg.maxShots, cfg.minShots];
+    cfg.rest = num("rest", 0, 180); cfg.rallies = num("rallies", 1, premium ? 100 : 3);
+    for (const f of ["mode","size","courtColor","game","role","reaction","coach","pack","voice","voiceName"]) cfg[f] = $(f).value;
+    cfg.players = $("players").value;
+    for (const c of CHECKS) cfg[c] = $(c).checked;
+    const after = JSON.stringify({ z:cfg.zones, d:cfg.duration, t:cfg.tempo, r:cfg.rallies, rest:cfg.rest });
+    if (before !== after && cfg.prog !== "libre" && !/ \(modifié\)$/.test(cfg.progName)) cfg.progName += " (modifié)";
+    sanitize(); save(); draw(); refreshHome(); syncNotifData();
+    // valeurs corrigées (bornes, version gratuite) remises dans le formulaire
+    for (const id of ["minShots", "maxShots", "rest", "rallies"]) $(id).value = cfg[id];
+  }
+  $("form").addEventListener("submit", e => { e.preventDefault(); applyForm(); });
+  $("form").addEventListener("change", applyForm);
+  // Délai de recordage (dans Mes raquettes)
+  $("rkMonths").addEventListener("change", () => {
+    cfg.rkMonths = [1,2,3,4,6,12].includes(+$("rkMonths").value) ? +$("rkMonths").value : 3;
+    save(); renderRackets(); refreshHome();
+  });
+
+  // ================= DÉMARRAGE =================
+  sanitize(); applyLocks(); draw(); refreshHome();
+  weeklyCheck();
+  current = "FD"; currentText = null; paint("FD");
+})();
+</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}</script>
+</body>
+</html>
