@@ -1353,7 +1353,7 @@ input.num{width:90px}
      Rien d'autre n'est envoyé. VERIF_URL vide = achat désactivé (le bouton ouvre la fiche Play).
      Avant de remplir VERIF_URL : ajouter PLAY_APP à la liste APPLIS du Worker. */
   const PLAY_BILLING = "https://play.google.com/billing", PLAY_PRODUIT = "pro";
-  const VERIF_URL = "";
+  const VERIF_URL = "https://achats-applismalines.applis-malines.workers.dev/verifier";
   let playService = null;
   function setAchete(v) { if (v === achete) return; achete = v; store.set("shadowAchat", v); refreshPremium(); }
   // Demande au serveur de confirmer l'achat. Renvoie 'ok', 'refus', 'attente' ou 'reseau'.
