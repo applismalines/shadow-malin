@@ -208,6 +208,19 @@ a.btnLink.ghost{background:transparent;color:var(--ink);border-color:var(--edge)
 .rk.compact{gap:8px;padding:10px 12px}
 .rk.compact .rkTop b{font-size:20px}
 .rk.compact .rkBar{height:5px}
+.rkGrip{flex:none;width:26px;min-height:44px;margin:0 -4px 0 -6px;padding:0;border:0;background:none;color:var(--muted);font-size:20px;line-height:1;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.rk{transition:transform .15s ease}
+.rk.dragging{transition:none;position:relative;z-index:5;border-color:var(--lit);box-shadow:0 12px 30px rgba(0,0,0,.55)}
+#rkList.isDragging{user-select:none;-webkit-user-select:none}
+@media (prefers-reduced-motion: reduce){.rk{transition:none}}
+.rkTuto li i{font-size:18px;display:grid;place-items:start center;padding-top:1px}
+.rkTuto li span strong{color:var(--ink);font-weight:600}
+.rkDemo{pointer-events:none}
+.rkDemo .rkHead{cursor:default}
+.rkFake{display:grid;place-items:center;border-radius:10px;font-weight:700;background:var(--lit);color:var(--lit-ink)}
+.rkFakeDot{width:44px;height:44px;display:grid;place-items:center}
+.rkFakeDot.on .rkDot{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+.sheet p.rkFree{color:var(--ink);font-size:14px}
 .rkQuick{flex:none;width:56px;min-height:44px;padding:0;font-size:18px}
 .rkOrder{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .rkOrder button{padding:10px 4px;font-size:14px;min-height:44px}
@@ -237,6 +250,12 @@ a.btnLink.ghost{background:transparent;color:var(--ink);border-color:var(--edge)
 .rkActs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .rkActs button{padding:10px 6px;font-size:14px;min-height:44px}
 .rkActs .warn{border-color:var(--feint);color:var(--feint)}
+.rkHeadOpen{cursor:default}
+.rkNameRow{display:flex;align-items:center;gap:6px;width:100%;font:800 22px/1.1 var(--display)}
+input.rkNameIn[type=text]{flex:1;min-width:0;width:100%;box-sizing:border-box;min-height:40px;padding:2px 4px;margin-left:-4px;font:800 22px/1.1 var(--display);text-transform:uppercase;letter-spacing:.02em;color:var(--ink);background:transparent;border:0;border-bottom:1.5px dashed var(--muted);border-radius:4px 4px 0 0}
+input.rkNameIn[type=text]:focus{background:var(--panel-2);border-bottom-style:solid;border-bottom-color:var(--lit);outline:none}
+input.rkNameIn[type=text]:focus-visible{outline:2px solid var(--lit);outline-offset:2px}
+.rkChevBtn{flex:none;width:44px;height:44px;margin-right:-8px;padding:0;border:0;background:none;color:var(--muted);font-size:18px}
 .sheet .rk p.rkWarn{color:var(--feint)}
 .rkHist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .rkHist li{background:var(--panel-2);border-radius:8px;padding:8px 10px;line-height:1.4;font-size:14px}
@@ -363,7 +382,20 @@ input.num{width:90px}
       <span class="fnTxt"><b>Shadow</b><span>Travaille tes déplacements : cours vers la zone qui s'allume.</span><em id="fnShadowSub"></em></span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </button>
     <button type="button" class="fn" id="rkBtn">
-      <svg class="ico" width="56" height="56" viewBox="0 0 46 46" fill="none" aria-hidden="true"><ellipse cx="27" cy="16" rx="11" ry="13" transform="rotate(35 27 16)" stroke="currentColor" stroke-width="2.5"/><path d="M21 13l12 6M24 9l9 12M20 18l9-9" stroke="#93aba3" stroke-width="1"/><path d="M19 26L9 40" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>
+      <svg class="ico" width="56" height="56" viewBox="0 0 46 46" fill="none" aria-hidden="true">
+        <defs><clipPath id="rkIcoClip"><ellipse cx="0" cy="0" rx="6.5" ry="8.7"/></clipPath></defs>
+        <g transform="translate(30.5 14.1) rotate(40)">
+          <g clip-path="url(#rkIcoClip)" stroke="#93aba3" stroke-width=".7">
+            <path d="M-6 -10V10M-4 -10V10M-2 -10V10M0 -10V10M2 -10V10M4 -10V10M6 -10V10"/>
+            <path d="M-7 -8H7M-7 -6H7M-7 -4H7M-7 -2H7M-7 0H7M-7 2H7M-7 4H7M-7 6H7M-7 8H7"/>
+          </g>
+          <ellipse cx="0" cy="0" rx="7.6" ry="9.8" stroke="currentColor" stroke-width="2.2"/>
+          <path d="M-3 9.2L0 13.6L3 9.2" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M0 13.2V27" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M0 27V33" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M-1.4 28.4l2.8 1.1M-1.4 30.8l2.8 1.1" stroke="#93aba3" stroke-width=".7"/>
+        </g>
+      </svg>
       <span class="fnTxt"><b>Mes raquettes</b><span>Suis l'usure de ton cordage et sache quand recorder.</span><em id="fnRkSub"></em></span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </button>
     <button type="button" class="fn" id="colBtn">
@@ -611,12 +643,75 @@ input.num{width:90px}
   </div>
 </section>
 
+<!-- MODE D'EMPLOI DE MES RAQUETTES -->
+<section id="rkHelp" class="sheetWrap" hidden>
+  <div class="sheet">
+    <div class="sheetHead"><h2>Mode d'emploi</h2><button type="button" id="rkHelpBack">Retour</button></div>
+    <p>Mes raquettes compte tes séances de jeu et te dit quand faire recorder chaque raquette&nbsp;: après un nombre de séances, ou au bout d'un délai, au premier des deux.</p>
+
+    <h3>1. Ajouter une raquette</h3>
+    <ul class="feat rkTuto">
+      <li><i>›</i><b>+ Ajouter une raquette</b><span>Donne-lui un nom («&nbsp;Raquette de match&nbsp;», «&nbsp;Astrox n° 2&nbsp;»…) et choisis sa <strong>pastille de couleur</strong>&nbsp;: pratique quand tu as plusieurs raquettes identiques.</span></li>
+      <li><i>›</i><b>Le cordage</b><span>Date de la pose, marque et modèle de la corde, <strong>tension des montants</strong> (les cordes dans la longueur) et, si elle est différente, <strong>tension des travers</strong> (les cordes en largeur). Laisse les travers vide si c'est la même tension. Tu peux passer de kg en lbs&nbsp;: les chiffres sont convertis.</span></li>
+      <li><i>›</i><b>L'objectif</b><span>50 séances par cordage par défaut. Baisse-le si tu tapes fort ou si tu casses souvent.</span></li>
+    </ul>
+    <p class="rkFree">Version gratuite&nbsp;: 1 raquette. Avec la version Pro&nbsp;: autant que tu veux.</p>
+
+    <h3>2. Lire une carte</h3>
+    <div class="rkDemo" inert aria-hidden="true">
+      <article class="rk compact soon"><div class="rkTop"><span class="rkGrip">⠿</span><span class="rkColBtn"><i class="rkDot" style="background:#3b82f6"></i></span><span class="rkHead"><span class="rkHeadTxt"><b><span class="rkStar">★</span> Bleue</b><span class="rkSub"><span class="pill soon">Bientôt</span>44 / 50 séances</span></span><span class="rkChev">▾</span></span><span class="primary rkQuick rkFake">+1</span></div><div class="rkBar"><i style="width:88%"></i></div></article>
+    </div>
+    <ul class="feat rkTuto">
+      <li><i>⠿</i><b>La poignée</b><span>Pour déplacer la carte (voir plus bas).</span></li>
+      <li><i><span class="rkDot" style="background:#3b82f6;width:16px;height:16px"></span></i><b>La pastille</b><span>La couleur de ta raquette, pour la reconnaître d'un coup d'œil.</span></li>
+      <li><i>★</i><b>L'étoile</b><span>La raquette est une favorite&nbsp;: elle reste en haut de la liste.</span></li>
+      <li><i>●</i><b>L'état</b><span><strong>OK</strong>&nbsp;: rien à faire. <strong>Bientôt</strong>&nbsp;: plus de 80 % de l'objectif ou du délai. <strong>À recorder</strong>&nbsp;: il est temps, la carte passe en orange. La barre montre l'usure.</span></li>
+      <li><i>+1</i><b>Après chaque séance de jeu</b><span>Touche «&nbsp;+1&nbsp;». Le shadow ne compte pas, seulement le jeu avec un volant.</span></li>
+    </ul>
+
+    <h3>3. Ouvrir et fermer une carte</h3>
+    <ul class="feat rkTuto">
+      <li><i>▾</i><b>Touche le nom</b><span>Les cartes sont repliées pour que la liste reste lisible, même avec 6 raquettes. Touche le nom de la raquette pour l'ouvrir. Pour la refermer, touche la flèche ▴ à droite du nom. Avec une seule raquette, la carte reste ouverte.</span></li>
+      <li><i>✎</i><b>Changer le nom</b><span>Carte ouverte, le nom est souligné en pointillés&nbsp;: touche-le, corrige le texte, puis touche «&nbsp;OK&nbsp;» sur le clavier (ou touche ailleurs). C'est enregistré.</span></li>
+      <li><i>›</i><b>Dans la carte ouverte</b><span>Le cordage actuel, avec la tension (par exemple «&nbsp;11,0 kg (travers 11,5 kg)&nbsp;»), le nombre de séances et l'ancienneté, le bouton «&nbsp;−&nbsp;» pour corriger une séance en trop, et tous les boutons ci-dessous.</span></li>
+    </ul>
+
+    <h3>4. Les boutons de la carte ouverte</h3>
+    <ul class="feat rkTuto">
+      <li><i>›</i><b>Recordée</b><span>Ta raquette revient du cordeur&nbsp;: note le nouveau cordage. Le compteur repart à 0. Coche «&nbsp;Recordée après une casse&nbsp;» si c'est le cas&nbsp;: l'historique compte les casses.</span></li>
+      <li><i>›</i><b>Fiche cordeur</b><span>Envoie au cordeur (message, mail…) la corde et la tension de ta raquette, montants et travers, en kg et en lbs.</span></li>
+      <li><i>›</i><b>Historique</b><span>Tous les cordages de la raquette, avec prix, notes et casses.</span></li>
+      <li><i>›</i><b>Supprimer</b><span>Touche deux fois («&nbsp;Supprimer&nbsp;» puis «&nbsp;Confirmer&nbsp;»)&nbsp;: la raquette et son historique sont effacés.</span></li>
+    </ul>
+
+    <h3>5. Couleur de la pastille</h3>
+    <div class="rkDemo" inert aria-hidden="true"><div class="rkPal"><span class="rkFakeDot"><i class="rkDot" style="background:#e5484d"></i></span><span class="rkFakeDot"><i class="rkDot" style="background:#f97316"></i></span><span class="rkFakeDot"><i class="rkDot" style="background:#fdc92a"></i></span><span class="rkFakeDot"><i class="rkDot" style="background:#22c55e"></i></span><span class="rkFakeDot on"><i class="rkDot" style="background:#3b82f6"></i></span><span class="rkFakeDot"><i class="rkDot" style="background:#a855f7"></i></span><span class="rkFakeDot"><i class="rkDot" style="background:#ec4899"></i></span><span class="rkFakeDot"><i class="rkDot" style="background:#f2f5ee"></i></span><span class="rkFakeDot"><i class="rkDot" style="background:#111111"></i></span><span class="rkFakeDot"><i class="rkDot none"></i></span></div></div>
+    <p>Ouvre la carte, puis touche la pastille à gauche du nom&nbsp;: choisis parmi 9 couleurs, ou le rond en pointillés pour ne pas en mettre. Une raquette ajoutée avant cette fonction a une pastille en pointillés&nbsp;: touche-la pour lui donner sa couleur.</p>
+
+    <h3>6. Favorites</h3>
+    <p>Ouvre la carte et touche «&nbsp;☆ Favorite&nbsp;»&nbsp;: la raquette prend une ★ et passe en haut de la liste. Touche «&nbsp;★ Favorite&nbsp;» pour l'enlever des favorites. Mets en favorite ta raquette de match ou celles que tu utilises le plus.</p>
+
+    <h3>7. Ranger les raquettes</h3>
+    <ul class="feat rkTuto">
+      <li><i>⠿</i><b>Glisser la carte</b><span>Pose le doigt sur la poignée ⠿, à gauche de la carte, et fais glisser vers le haut ou le bas&nbsp;: les autres cartes se décalent. Lâche&nbsp;: le nouvel ordre est enregistré. Près du bord de l'écran, la liste défile toute seule.</span></li>
+      <li><i>↕</i><b>Monter / Descendre</b><span>Dans la carte ouverte, ces deux boutons déplacent la raquette d'un cran&nbsp;: pratique si le glisser est difficile.</span></li>
+      <li><i>★</i><b>Les favorites d'abord</b><span>Les favorites restent toujours au-dessus des autres. Tu ranges les favorites entre elles, et les autres entre elles.</span></li>
+    </ul>
+
+    <h3>8. Quand recorder ?</h3>
+    <p>En bas de Mes raquettes, «&nbsp;Recorder au bout de&nbsp;» fixe le délai maximum (2 mois par défaut)&nbsp;: un cordage se détend même quand la raquette reste rangée. L'appli te prévient au premier des deux&nbsp;: ce délai ou l'objectif de séances de la raquette.</p>
+
+    <button type="button" class="primary" id="rkHelpDone">J'ai compris</button>
+  </div>
+</section>
+
 <!-- MES RAQUETTES -->
 <section id="rackets" class="sheetWrap" hidden>
   <div class="sheet">
     <div class="sheetHead"><h2>Mes raquettes</h2><button type="button" data-close>Fermer</button></div>
     <div id="rkListWrap" class="rkWrap">
       <p>Note chaque séance de jeu (le shadow ne compte pas) : l'appli te dit quand faire recorder ta raquette. Un cordage perd aussi sa tension avec le temps, même sans jouer.</p>
+      <button type="button" class="linkBtn soft" id="rkHelpBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Mode d'emploi de Mes raquettes</button>
       <div id="rkList" class="rkWrap"></div>
       <button type="button" id="rkAdd">+ Ajouter une raquette</button>
       <p id="rkProNote"></p>
@@ -627,7 +722,7 @@ input.num{width:90px}
           <option value="1">1 mois</option><option value="2">2 mois</option><option value="3">3 mois</option>
           <option value="4">4 mois</option><option value="6">6 mois</option><option value="12">12 mois</option>
         </select>
-        <small>Conseil : 3 mois pour la plupart des joueurs. Un cordage perd environ 1 kg de tension dans les 2 jours après la pose, puis continue de se détendre lentement, même si la raquette reste rangée. Les cordeurs conseillent de recorder tous les 4 à 6 mois si tu joues une fois par semaine, tous les 2 à 3 mois à 2 ou 3 séances par semaine, tous les 1 à 2 mois au-delà. L'appli te prévient au premier des deux : ce délai ou le nombre de séances choisi pour la raquette.</small>
+        <small>Conseil : 2 mois pour la plupart des joueurs. Un cordage perd environ 1 kg de tension dans les 2 jours après la pose, puis continue de se détendre lentement, même si la raquette reste rangée. Les cordeurs conseillent de recorder tous les 4 à 6 mois si tu joues une fois par semaine, tous les 2 à 3 mois à 2 ou 3 séances par semaine, tous les 1 à 2 mois au-delà. L'appli te prévient au premier des deux : ce délai ou le nombre de séances choisi pour la raquette.</small>
       </div>
     </div>
     <form id="rkForm" class="rkWrap" hidden novalidate>
@@ -795,7 +890,7 @@ input.num{width:90px}
     tempo:2.2, duration:30, minShots:6, maxShots:12, rest:20, rallies:3, mode:"real",
     size:"big", courtColor:"green", game:"single", role:"rotation", showBase:true, base:true, mirror:false,
     strokes:false, reaction:"off", coach:"off", players:"",
-    pack:"bip", zoneCode:true, voice:"off", voiceName:"", encourage:false, notif:false, rkMonths:3 };
+    pack:"bip", zoneCode:true, voice:"off", voiceName:"", encourage:false, notif:false, rkMonths:2 };
   let cfg = { ...DEF, ...store.get("shadowCfg", {}) };
   // anciens réglages
   if (typeof cfg.sound === "string") { cfg.pack = cfg.sound === "off" ? "off" : "bip"; cfg.zoneCode = cfg.sound === "zone"; delete cfg.sound; }
@@ -1332,8 +1427,8 @@ input.num{width:90px}
   $("stage").addEventListener("click", e => { if (manual) return manualTap(e); if (running) togglePause(); });
 
   // ================= PANNEAUX =================
-  function openSheet(id) { if (running && !paused && !manual) togglePause(); for (const s of ["programs", "premium", "colors", "rackets"]) $(s).hidden = s !== id; }
-  function closeSheets() { for (const s of ["programs", "premium", "colors", "rackets"]) $(s).hidden = true; }
+  function openSheet(id) { if (running && !paused && !manual) togglePause(); for (const s of ["programs", "premium", "colors", "rackets", "rkHelp"]) $(s).hidden = s !== id; }
+  function closeSheets() { for (const s of ["programs", "premium", "colors", "rackets", "rkHelp"]) $(s).hidden = true; }
   document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", closeSheets));
   $("proBtn").addEventListener("click", () => openPremium());
   $("progBtn").addEventListener("click", () => { renderPrograms(); openSheet("programs"); });
@@ -1524,7 +1619,7 @@ input.num{width:90px}
   const lastStr = r => r && Array.isArray(r.list) && r.list.length ? r.list[r.list.length - 1] : null;
   const ago = d => d < 7 ? d + " j" : Math.floor(d / 7) + " sem.";
   const plural = (n, w) => `${n} ${w}${n > 1 ? "s" : ""}`;
-  const rkMonths = () => [1,2,3,4,6,12].includes(+cfg.rkMonths) ? +cfg.rkMonths : 3;
+  const rkMonths = () => [1,2,3,4,6,12].includes(+cfg.rkMonths) ? +cfg.rkMonths : 2;
   const rkMaxDays = () => Math.round(rkMonths() * 30.44);
   // Catalogue indicatif des cordages (marque > modèles). « Autre » permet toujours de saisir un nom libre.
   const RK_CAT = {
@@ -1622,16 +1717,21 @@ input.num{width:90px}
     const open = rkOpen.has(r.id), del = rkDel === r.id, exp = rkIsExp(r.id);
     const pos = rkGroupPos(r);
     const sub = `<span class="rkSub"><span class="pill ${s.st}">${ST_TXT[s.st]}</span>${exp ? "" : `${n} / ${s.target} séances`}</span>`;
-    const head = `<button type="button" class="rkHead" data-act="toggle" aria-expanded="${exp}"><span class="rkHeadTxt"><b>${r.fav ? '<span class="rkStar" aria-label="Favorite">★</span> ' : ""}${esc(r.name)}</b>${sub}</span><span class="rkChev" aria-hidden="true">${exp ? "▴" : "▾"}</span></button>`;
+    const grip = rkAll().length > 1 ? `<button type="button" class="rkGrip" data-act="grip" aria-label="Déplacer ${esc(r.name)} : glisse vers le haut ou le bas (flèches du clavier aussi)">⠿</button>` : "";
+    const star = r.fav ? '<span class="rkStar" aria-label="Favorite">★</span> ' : "";
+    // Carte ouverte : le nom est un champ, on le touche pour le modifier ; la flèche replie la carte
+    const head = exp
+      ? `<div class="rkHead rkHeadOpen"><span class="rkHeadTxt"><span class="rkNameRow">${star}<input class="rkNameIn" data-act="name" type="text" maxlength="40" value="${esc(r.name)}" aria-label="Nom de la raquette (touche pour le modifier)" enterkeyhint="done"></span>${sub}</span><button type="button" class="rkChevBtn" data-act="toggle" aria-expanded="true" aria-label="Replier la carte de ${esc(r.name)}">▴</button></div>`
+      : `<button type="button" class="rkHead" data-act="toggle" aria-expanded="false"><span class="rkHeadTxt"><b>${star}${esc(r.name)}</b>${sub}</span><span class="rkChev" aria-hidden="true">▾</span></button>`;
     if (!exp) return `<article class="rk compact ${s.st}" data-id="${esc(String(r.id))}">
-      <div class="rkTop"><span class="rkColBtn" aria-hidden="true">${rkDotHtml(r.color)}</span>${head}<button type="button" class="primary rkQuick" data-act="plus" aria-label="+1 séance pour ${esc(r.name)}">+1</button></div>
+      <div class="rkTop">${grip}<span class="rkColBtn" aria-hidden="true">${rkDotHtml(r.color)}</span>${head}<button type="button" class="primary rkQuick" data-act="plus" aria-label="+1 séance pour ${esc(r.name)}">+1</button></div>
       <div class="rkBar" role="progressbar" aria-label="Usure du cordage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(Math.min(1, s.p) * 100)}"><i style="width:${Math.min(100, s.p * 100).toFixed(0)}%"></i></div>
     </article>`;
     const hist = !open ? "" : `<ul class="rkHist">${list.slice().reverse().map(x =>
         `<li><b>${dFr(x.d)}</b> · ${[x.str ? esc(x.str) : "", x.kg != null ? tensL(x) : "", x.price != null ? euros(x.price) : ""].filter(Boolean).join(" · ") || "—"}${x.brk ? ' · <span class="brk">après une casse</span>' : ""}${x.why ? `<br><span>Changement : ${esc(x.why)}</span>` : ""}${x.note ? `<br><span>${esc(x.note)}</span>` : ""}</li>`).join("")}</ul>
       <p>${plural(list.length, "cordage")} · ${plural(breaks, "casse")}</p>`;
     return `<article class="rk ${s.st}" data-id="${esc(String(r.id))}">
-      <div class="rkTop"><button type="button" class="rkColBtn" data-act="color" aria-expanded="${rkPick === r.id}" aria-label="${RK_COLORS[r.color] ? "Pastille " + r.color + " : changer la couleur" : "Choisir une pastille de couleur"}">${rkDotHtml(r.color)}</button>${head}</div>
+      <div class="rkTop">${grip}<button type="button" class="rkColBtn" data-act="color" aria-expanded="${rkPick === r.id}" aria-label="${RK_COLORS[r.color] ? "Pastille " + r.color + " : changer la couleur" : "Choisir une pastille de couleur"}">${rkDotHtml(r.color)}</button>${head}</div>
       ${rkPick === r.id ? `<div class="rkPal" role="group" aria-label="Couleur de la pastille">${rkPalHtml(r.color, "setcol")}</div>` : ""}
       <p class="rkStr">${strLine}</p>
       <div class="rkBar" role="progressbar" aria-label="Usure du cordage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(Math.min(1, s.p) * 100)}"><i style="width:${Math.min(100, s.p * 100).toFixed(0)}%"></i></div>
@@ -1759,10 +1859,80 @@ input.num{width:90px}
     catch (e) { rkMsg("Copie impossible ici. Recopie la fiche : " + lines.join(" / ")); }
   }
 
+  $("rkHelpBtn").addEventListener("click", () => { openSheet("rkHelp"); $("rkHelp").scrollTop = 0; $("rkHelpBack").focus(); });
+  const rkHelpClose = () => { openSheet("rackets"); $("rkHelpBtn").focus(); };
+  $("rkHelpBack").addEventListener("click", rkHelpClose);
+  $("rkHelpDone").addEventListener("click", rkHelpClose);
   $("rkBtn").addEventListener("click", () => { rkDel = null; rkMsg(""); $("rkMonths").value = rkMonths(); renderRackets(); openSheet("rackets"); });
   $("rkAdd").addEventListener("click", () => {
     if (!premium && rkAll().length >= 1) return openPremium(RK_PRO_TXT);
     rkDel = null; rkForm("new");
+  });
+  function rkMove(id, dir, focusAct) {
+    const a = rkAll(), r = a.find(x => x.id === id); if (!r) return;
+    const g = rkGroup(a, r), i = g.findIndex(x => x.id === id), o = g[i + (dir === "up" ? -1 : 1)];
+    if (o) { const ia = a.indexOf(r), ib = a.indexOf(o); a[ia] = o; a[ib] = r; rkSave(a); }
+    renderRackets();
+    const p = rkGroupPos(r);
+    rkFocus(id, focusAct === "grip" ? "grip" : dir === "up" && p.first ? "down" : dir === "down" && p.last ? "up" : dir);
+    if (o) rkMsg(`${r.name} ${dir === "up" ? "montée" : "descendue"} d'un cran.`);
+  }
+  // Glisser-déposer : on attrape la poignée ⠿ d'une carte et on la déplace (au sein des favorites, ou des autres)
+  let rkDrag = null;
+  $("rkList").addEventListener("pointerdown", e => {
+    const g = e.target.closest(".rkGrip"); if (!g || e.button > 0) return;
+    e.preventDefault();
+    const card = g.closest("[data-id]"), a = rkAll(), r = a.find(x => x.id === card.dataset.id); if (!r) return;
+    const group = [...$("rkList").querySelectorAll("[data-id]")].filter(c => { const x = a.find(y => y.id === c.dataset.id); return x && !!x.fav === !!r.fav; });
+    const rects = group.map(c => c.getBoundingClientRect()), from = group.indexOf(card);
+    const gap = parseFloat(getComputedStyle($("rkList")).rowGap) || 12;
+    rkDrag = { card, group, rects, from, to: from, y0: e.clientY, sc0: $("rackets").scrollTop, h: rects[from].height + gap, id: r.id, fav: !!r.fav, moved: false };
+    try { g.setPointerCapture(e.pointerId); } catch (err) {}
+    card.classList.add("dragging"); $("rkList").classList.add("isDragging");
+  });
+  $("rkList").addEventListener("pointermove", e => {
+    const d = rkDrag; if (!d) return;
+    const sc = $("rackets"), box = sc.getBoundingClientRect();
+    if (e.clientY < box.top + 60) sc.scrollTop -= 10; else if (e.clientY > box.bottom - 60) sc.scrollTop += 10;
+    const dy = e.clientY - d.y0 + (sc.scrollTop - d.sc0);
+    if (Math.abs(dy) > 4) d.moved = true;
+    d.card.style.transform = `translateY(${dy}px)`;
+    const mid = i => d.rects[i].top + d.rects[i].height / 2, c = mid(d.from) + dy;
+    let to = d.from;
+    d.group.forEach((_, i) => { if (i < d.from && c < mid(i)) to = Math.min(to, i); if (i > d.from && c > mid(i)) to = Math.max(to, i); });
+    d.to = to;
+    d.group.forEach((el, i) => { if (el === d.card) return;
+      el.style.transform = i > d.from && i <= to ? `translateY(${-d.h}px)` : i < d.from && i >= to ? `translateY(${d.h}px)` : ""; });
+  });
+  const rkDrop = () => {
+    const d = rkDrag; if (!d) return; rkDrag = null;
+    $("rkList").classList.remove("isDragging");
+    if (d.to === d.from) { d.group.forEach(el => { el.style.transform = ""; }); d.card.classList.remove("dragging"); return; }
+    const a = rkAll(), ids = d.group.map(el => el.dataset.id), [m] = ids.splice(d.from, 1); ids.splice(d.to, 0, m);
+    const byId = id => a.find(x => x.id === id), others = rkOrdered(a).filter(x => !!x.fav !== d.fav);
+    const mine = ids.map(byId).filter(Boolean);
+    rkSave(d.fav ? mine.concat(others) : others.concat(mine)); renderRackets();
+    rkFocus(d.id, "grip"); const r = byId(d.id); rkMsg(`${r ? r.name : "Raquette"} déplacée.`);
+  };
+  $("rkList").addEventListener("pointerup", rkDrop);
+  $("rkList").addEventListener("pointercancel", rkDrop);
+  $("rkList").addEventListener("keydown", e => {
+    const g = e.target.closest?.(".rkGrip");
+    if (g && (e.key === "ArrowUp" || e.key === "ArrowDown")) { e.preventDefault(); const c = g.closest("[data-id]"); rkMove(c.dataset.id, e.key === "ArrowUp" ? "up" : "down", "grip"); return; }
+    if (!e.target.classList?.contains("rkNameIn")) return;
+    if (e.key === "Enter") { e.preventDefault(); e.target.blur(); }
+    else if (e.key === "Escape") { e.preventDefault(); e.target.dataset.cancel = "1"; e.target.blur(); }
+  });
+  $("rkList").addEventListener("focusin", e => { if (e.target.classList?.contains("rkNameIn")) delete e.target.dataset.cancel; });
+  // Nom modifié directement dans la carte ouverte : enregistré quand on quitte le champ (ou Entrée)
+  $("rkList").addEventListener("focusout", e => {
+    const i = e.target; if (!i.classList?.contains("rkNameIn")) return;
+    const a = rkAll(), id = i.closest("[data-id]").dataset.id, r = a.find(x => x.id === id); if (!r) return;
+    const nm = i.value.trim().slice(0, 40);
+    if (i.dataset.cancel || nm === r.name) { delete i.dataset.cancel; i.value = r.name; return; }
+    if (!nm) { i.value = r.name; rkMsg("Le nom ne peut pas être vide : il est remis comme avant."); return; }
+    const old = r.name; r.name = nm; rkSave(a);
+    setTimeout(() => { renderRackets(); rkMsg(`« ${old} » s'appelle maintenant « ${nm} ».`); }, 0);
   });
   $("rkList").addEventListener("click", e => {
     const b = e.target.closest("[data-act]"); if (!b) return;
@@ -1785,12 +1955,7 @@ input.num{width:90px}
       rkSave(a); renderRackets(); rkFocus(id, "fav");
       rkMsg(r.fav ? `${r.name} : favorite, affichée en haut de la liste.` : `${r.name} n'est plus favorite.`);
     }
-    else if (act === "up" || act === "down") {
-      const g = rkGroup(a, r), i = g.findIndex(x => x.id === id), o = g[i + (act === "up" ? -1 : 1)];
-      if (o) { const ia = a.indexOf(r), ib = a.indexOf(o); a[ia] = o; a[ib] = r; rkSave(a); }
-      renderRackets();
-      const p = rkGroupPos(r); rkFocus(id, act === "up" && p.first ? "down" : act === "down" && p.last ? "up" : act);
-    }
+    else if (act === "up" || act === "down") rkMove(id, act, act);
     else if (act === "color") { rkPick = rkPick === id ? null : id; renderRackets(); rkFocus(id, "color"); }
     else if (act === "setcol") {
       const c = b.dataset.c; if (RK_COLORS[c]) r.color = c; else delete r.color;
@@ -1956,7 +2121,7 @@ input.num{width:90px}
   $("form").addEventListener("change", applyForm);
   // Délai de recordage (dans Mes raquettes)
   $("rkMonths").addEventListener("change", () => {
-    cfg.rkMonths = [1,2,3,4,6,12].includes(+$("rkMonths").value) ? +$("rkMonths").value : 3;
+    cfg.rkMonths = [1,2,3,4,6,12].includes(+$("rkMonths").value) ? +$("rkMonths").value : 2;
     save(); renderRackets(); refreshHome();
   });
 

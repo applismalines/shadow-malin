@@ -5,7 +5,7 @@
 // Le domaine applismalines.github.io est partagé avec les autres applis :
 // on ne supprime que nos propres anciens caches (même préfixe), jamais ceux d'une autre appli,
 // ni le cache "shadow-data" (données du bilan hebdo partagées avec la page).
-const CACHE='shadow-malin-v3';
+const CACHE='shadow-malin-v4';
 const SHELL=['./','./index.html','./manifest.webmanifest','./confidentialite.html',
   './icon-192.png','./icon-512.png','./icon-maskable-512.png','./icon-monochrome-512.png',
   './polices/barlow-400.woff2','./polices/barlow-500.woff2','./polices/barlow-600.woff2',
