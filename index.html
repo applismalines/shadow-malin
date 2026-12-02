@@ -198,7 +198,28 @@ a.btnLink.ghost{background:transparent;color:var(--ink);border-color:var(--edge)
 .rkWrap{display:flex;flex-direction:column;gap:12px}
 .rk{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .rk.due{border-color:var(--feint)}
-.rkTop{display:flex;align-items:flex-start;gap:10px}
+.rkTop{display:flex;align-items:center;gap:10px}
+.rkHeadTxt{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.rkHead{flex:1;min-width:0;display:flex;align-items:center;gap:6px;background:none;border:0;padding:4px 0;margin:0;text-align:left;color:inherit;min-height:44px;cursor:pointer;font:inherit}
+.rkHead b{display:block;width:100%}
+.rkSub{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rkChev{flex:none;color:var(--muted);font-size:16px}
+.rkStar{color:var(--lit)}
+.rk.compact{gap:8px;padding:10px 12px}
+.rk.compact .rkTop b{font-size:20px}
+.rk.compact .rkBar{height:5px}
+.rkQuick{flex:none;width:56px;min-height:44px;padding:0;font-size:18px}
+.rkOrder{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rkOrder button{padding:10px 4px;font-size:14px;min-height:44px}
+.rkOrder button[aria-pressed="true"]{border-color:var(--lit);color:var(--lit)}
+.rkColBtn{flex:none;width:44px;height:44px;margin:-10px -6px -10px -10px;padding:0;border:0;background:none;display:grid;place-items:center;border-radius:50%}
+.rkDot{display:block;width:22px;height:22px;border-radius:50%;box-shadow:0 0 0 2px var(--panel),0 0 0 3px var(--edge)}
+.rkDot.none{background:none;border:2px dashed var(--muted);box-shadow:none}
+.rkPal{display:flex;flex-wrap:wrap;gap:4px;margin:0;padding:0;border:0}
+.rkColF{border:0;margin:0;padding:0;min-width:0}
+.rkColF legend{font-size:14px;margin-bottom:6px;padding:0}
+.rkPal button{width:44px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center;border-radius:50%}
+.rkPal button[aria-pressed="true"] .rkDot{box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--ink)}
 .rkTop b{flex:1;min-width:0;font:800 22px/1.1 var(--display);text-transform:uppercase;letter-spacing:.02em;overflow-wrap:anywhere}
 .pill{flex:none;font:800 13px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;border-radius:999px;border:1.5px solid var(--edge);color:var(--ink)}
 .pill.soon{border-color:var(--lit);color:var(--lit)}
@@ -228,6 +249,7 @@ a.btnLink.ghost{background:transparent;color:var(--ink);border-color:var(--edge)
 .rkMsg:empty{display:none}
 input[type=date]{font:600 16px var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--edge);border-radius:8px;padding:8px 10px;grid-column:1/-1;min-height:44px}
 input.num{width:90px}
+#rkUnitX{width:63px;padding-left:12px;box-sizing:border-box}
 #rkForm .field input,#rkForm .field select{min-height:44px}
 #rkForm .field select.wide{grid-column:1/-1;width:100%}
 /* Écrans : accueil, Shadow, explication (le terrain #app ne sert qu'à la séance) */
@@ -614,6 +636,7 @@ input.num{width:90px}
         <label for="rkName">Nom de la raquette</label><span></span>
         <input id="rkName" type="text" maxlength="40" placeholder="Ex. Raquette de match">
       </div>
+      <fieldset class="rkColF" id="rkColField"><legend>Pastille de couleur (pour la reconnaître)</legend><div class="rkPal" id="rkColPick"></div></fieldset>
       <div class="field">
         <label for="rkDate">Date du cordage</label><span></span>
         <input id="rkDate" type="date">
@@ -642,8 +665,13 @@ input.num{width:90px}
         <small id="rkWhyPrev"></small>
       </div>
       <div class="field">
-        <label for="rkKg">Tension</label>
+        <label for="rkKg">Tension montants</label>
         <div class="pair"><input id="rkKg" type="text" inputmode="decimal" class="num" placeholder="11"><select id="rkUnit" aria-label="Unité de tension"><option value="kg">kg</option><option value="lbs">lbs</option></select></div>
+      </div>
+      <div class="field">
+        <label for="rkKgX">Tension travers</label>
+        <div class="pair"><input id="rkKgX" type="text" inputmode="decimal" class="num" placeholder="—"><span id="rkUnitX" aria-hidden="true">kg</span></div>
+        <small>Facultatif : laisse vide si les travers ont la même tension que les montants.</small>
       </div>
       <div class="field">
         <label for="rkTarget">Objectif : séances par cordage</label>
@@ -1474,7 +1502,8 @@ input.num{width:90px}
   });
 
   // ================= MES RAQUETTES =================
-  // shadowRackets = [{ id, name, target, sessions, list:[{ d, str, kg, price, note, brk }] }] ; tension toujours en kg.
+  // shadowRackets = [{ id, name, target, sessions, color?, list:[{ d, str, kg, kgX?, price, note, brk }] }] ; tension toujours en kg.
+  // kg = montants (ou tension unique) ; kgX = travers, présent seulement s'il diffère (anciennes données inchangées).
   // Gratuit : 1 raquette (toutes ses fonctions). Pro : illimité. Repasser en gratuit n'efface rien : seul l'ajout est bloqué.
   const RK_KEY = "shadowRackets", KG_LBS = 2.2046, RK_TARGET = 50;
   const RK_PRO_TXT = "Plusieurs raquettes ? Suis-les toutes avec la version Pro.";
@@ -1488,6 +1517,9 @@ input.num{width:90px}
   const parseNum = v => { const s = String(v ?? "").replace(/\s/g, "").replace(",", "."); if (!s) return null; const n = Number(s); return isFinite(n) ? n : NaN; };
   const tens = (kg, u = rkUnit) => u === "lbs" ? fmt(kg * KG_LBS) + " lbs" : fmt(kg) + " kg";
   const tensBoth = kg => `${tens(kg)} (${tens(kg, rkUnit === "kg" ? "lbs" : "kg")})`;
+  // kgX = tension des travers, seulement si elle diffère de celle des montants (kg)
+  const hasX = l => l && l.kg != null && l.kgX != null && l.kgX !== l.kg;
+  const tensL = l => hasX(l) ? `${tens(l.kg)} (travers ${tens(l.kgX)})` : tens(l.kg);
   const euros = p => (Number.isInteger(p) ? String(p) : p.toFixed(2).replace(".", ",")) + " €";
   const lastStr = r => r && Array.isArray(r.list) && r.list.length ? r.list[r.list.length - 1] : null;
   const ago = d => d < 7 ? d + " j" : Math.floor(d / 7) + " sem.";
@@ -1567,18 +1599,40 @@ input.num{width:90px}
   }
   const rkMsg = t => { $("rkMsg").textContent = t || ""; };
   const rkOpen = new Set();
-  let rkDel = null, rkEdit = null;
+  let rkDel = null, rkEdit = null, rkPick = null, rkNewCol = "";
+  // Cartes repliées par défaut (dépliées : rkExp) ; une raquette seule est toujours dépliée.
+  // Ordre : favorites (r.fav) d'abord, puis l'ordre du tableau, que « Monter / Descendre » modifie.
+  const rkExp = new Set();
+  const rkIsExp = id => rkExp.has(id) || rkAll().length === 1;
+  const rkOrdered = a => a.filter(x => x.fav).concat(a.filter(x => !x.fav));
+  const rkGroup = (a, r) => a.filter(x => !!x.fav === !!r.fav);
+  const rkGroupPos = r => { const g = rkGroup(rkAll(), r), i = g.findIndex(x => x.id === r.id); return { first: i <= 0, last: i === g.length - 1 }; };
+  // Pastille de couleur de chaque raquette (r.color = nom ci-dessous ; absent = pas de pastille)
+  const RK_COLORS = { rouge:"#e5484d", orange:"#f97316", jaune:"#fdc92a", vert:"#22c55e", bleu:"#3b82f6", violet:"#a855f7", rose:"#ec4899", blanc:"#f2f5ee", noir:"#111111" };
+  const rkDotHtml = c => RK_COLORS[c] ? `<i class="rkDot" style="background:${RK_COLORS[c]}"></i>` : '<i class="rkDot none"></i>';
+  const rkPalHtml = (cur, act) => Object.keys(RK_COLORS).concat("").map(c =>
+    `<button type="button" data-act="${act}" data-c="${c}" aria-pressed="${(cur || "") === c}" aria-label="${c || "Aucune pastille"}">${rkDotHtml(c)}</button>`).join("");
+  const rkSetNewCol = c => { rkNewCol = c; $("rkColPick").innerHTML = rkPalHtml(c, "newcol"); };
+  $("rkColPick").addEventListener("click", e => { const b = e.target.closest("[data-c]"); if (b) { rkSetNewCol(b.dataset.c); $("rkColPick").querySelector(`[data-c="${b.dataset.c}"]`)?.focus(); } });
 
   function rkCard(r) {
     const s = rkState(r), l = s.l, n = r.sessions || 0;
-    const strLine = l ? [l.str ? esc(l.str) : "Cordage non précisé", l.kg != null ? tens(l.kg) : "", dFr(l.d)].filter(Boolean).join(" · ") : "Pas encore de cordage noté";
+    const strLine = l ? [l.str ? esc(l.str) : "Cordage non précisé", l.kg != null ? tensL(l) : "", dFr(l.d)].filter(Boolean).join(" · ") : "Pas encore de cordage noté";
     const list = Array.isArray(r.list) ? r.list : [], breaks = list.filter(x => x.brk).length;
-    const open = rkOpen.has(r.id), del = rkDel === r.id;
+    const open = rkOpen.has(r.id), del = rkDel === r.id, exp = rkIsExp(r.id);
+    const pos = rkGroupPos(r);
+    const sub = `<span class="rkSub"><span class="pill ${s.st}">${ST_TXT[s.st]}</span>${exp ? "" : `${n} / ${s.target} séances`}</span>`;
+    const head = `<button type="button" class="rkHead" data-act="toggle" aria-expanded="${exp}"><span class="rkHeadTxt"><b>${r.fav ? '<span class="rkStar" aria-label="Favorite">★</span> ' : ""}${esc(r.name)}</b>${sub}</span><span class="rkChev" aria-hidden="true">${exp ? "▴" : "▾"}</span></button>`;
+    if (!exp) return `<article class="rk compact ${s.st}" data-id="${esc(String(r.id))}">
+      <div class="rkTop"><span class="rkColBtn" aria-hidden="true">${rkDotHtml(r.color)}</span>${head}<button type="button" class="primary rkQuick" data-act="plus" aria-label="+1 séance pour ${esc(r.name)}">+1</button></div>
+      <div class="rkBar" role="progressbar" aria-label="Usure du cordage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(Math.min(1, s.p) * 100)}"><i style="width:${Math.min(100, s.p * 100).toFixed(0)}%"></i></div>
+    </article>`;
     const hist = !open ? "" : `<ul class="rkHist">${list.slice().reverse().map(x =>
-        `<li><b>${dFr(x.d)}</b> · ${[x.str ? esc(x.str) : "", x.kg != null ? tens(x.kg) : "", x.price != null ? euros(x.price) : ""].filter(Boolean).join(" · ") || "—"}${x.brk ? ' · <span class="brk">après une casse</span>' : ""}${x.why ? `<br><span>Changement : ${esc(x.why)}</span>` : ""}${x.note ? `<br><span>${esc(x.note)}</span>` : ""}</li>`).join("")}</ul>
+        `<li><b>${dFr(x.d)}</b> · ${[x.str ? esc(x.str) : "", x.kg != null ? tensL(x) : "", x.price != null ? euros(x.price) : ""].filter(Boolean).join(" · ") || "—"}${x.brk ? ' · <span class="brk">après une casse</span>' : ""}${x.why ? `<br><span>Changement : ${esc(x.why)}</span>` : ""}${x.note ? `<br><span>${esc(x.note)}</span>` : ""}</li>`).join("")}</ul>
       <p>${plural(list.length, "cordage")} · ${plural(breaks, "casse")}</p>`;
     return `<article class="rk ${s.st}" data-id="${esc(String(r.id))}">
-      <div class="rkTop"><b>${esc(r.name)}</b><span class="pill ${s.st}">${ST_TXT[s.st]}</span></div>
+      <div class="rkTop"><button type="button" class="rkColBtn" data-act="color" aria-expanded="${rkPick === r.id}" aria-label="${RK_COLORS[r.color] ? "Pastille " + r.color + " : changer la couleur" : "Choisir une pastille de couleur"}">${rkDotHtml(r.color)}</button>${head}</div>
+      ${rkPick === r.id ? `<div class="rkPal" role="group" aria-label="Couleur de la pastille">${rkPalHtml(r.color, "setcol")}</div>` : ""}
       <p class="rkStr">${strLine}</p>
       <div class="rkBar" role="progressbar" aria-label="Usure du cordage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(Math.min(1, s.p) * 100)}"><i style="width:${Math.min(100, s.p * 100).toFixed(0)}%"></i></div>
       <p class="rkCount">${plural(n, "séance")} / ${s.target}${l ? " · " + ago(s.days) : ""}</p>
@@ -1589,6 +1643,11 @@ input.num{width:90px}
         <button type="button" data-act="hist" aria-expanded="${open}">Historique</button>
         <button type="button" data-act="del" class="ghost${del ? " warn" : ""}">${del ? "Confirmer" : "Supprimer"}</button>
       </div>
+      <div class="rkOrder">
+        <button type="button" data-act="fav" aria-pressed="${!!r.fav}">${r.fav ? "★ Favorite" : "☆ Favorite"}</button>
+        <button type="button" data-act="up" aria-label="Monter ${esc(r.name)} dans la liste"${pos.first ? " disabled" : ""}>↑ Monter</button>
+        <button type="button" data-act="down" aria-label="Descendre ${esc(r.name)} dans la liste"${pos.last ? " disabled" : ""}>↓ Descendre</button>
+      </div>
       ${del ? '<p class="rkWarn">Touche encore « Confirmer » pour supprimer cette raquette et tout son historique.</p>' : ""}
       ${hist}
     </article>`;
@@ -1597,7 +1656,7 @@ input.num{width:90px}
     const a = rkAll(), canAdd = premium || a.length < 1;
     rkEdit = null;
     $("rkForm").hidden = true; $("rkListWrap").hidden = false;
-    $("rkList").innerHTML = a.length ? a.map(rkCard).join("") : "<p>Aucune raquette pour l'instant. Ajoute ta raquette pour savoir quand la faire recorder.</p>";
+    $("rkList").innerHTML = a.length ? rkOrdered(a).map(rkCard).join("") : "<p>Aucune raquette pour l'instant. Ajoute ta raquette pour savoir quand la faire recorder.</p>";
     $("rkAdd").innerHTML = "+ Ajouter une raquette" + (canAdd ? "" : ' <span class="pro">PRO</span>');
     $("rkProNote").textContent = premium ? "" : canAdd ? "Version gratuite : 1 raquette. Raquettes illimitées avec la version Pro." : RK_PRO_TXT;
     $("rkProNote").hidden = premium;
@@ -1612,10 +1671,13 @@ input.num{width:90px}
     $("rkWhy").value = ""; $("rkWhyPrev").textContent = rkPrev ? "Cordage précédent : " + rkPrev : "";
     $("rkFormTitle").textContent = mode === "new" ? "Nouvelle raquette" : "Recordage · " + r.name;
     $("rkNameField").hidden = mode !== "new"; $("rkBrkField").hidden = mode === "new";
+    $("rkColField").hidden = mode !== "new"; rkSetNewCol(""); rkPick = null;
     $("rkName").value = ""; $("rkDate").value = today(); $("rkDate").max = today();
     $("rkStr").value = ""; rkSetStr(src?.str);
     $("rkUnit").value = rkUnit;
     $("rkKg").value = src?.kg != null ? fmt(rkUnit === "lbs" ? src.kg * KG_LBS : src.kg) : "";
+    $("rkKgX").value = hasX(src) ? fmt(rkUnit === "lbs" ? src.kgX * KG_LBS : src.kgX) : "";
+    $("rkUnitX").textContent = rkUnit;
     $("rkTarget").value = r?.target || RK_TARGET;
     $("rkPrice").value = ""; $("rkBrk").checked = false; $("rkNoteIn").value = "";
     $("rkErr").textContent = ""; rkMsg("");
@@ -1627,9 +1689,10 @@ input.num{width:90px}
   $("rkModel").addEventListener("change", () => { $("rkFreeModel").value = ""; rkSyncStr(); });
   ["rkFreeBrand", "rkFreeModel"].forEach(id => $(id).addEventListener("input", rkSyncStr));
   $("rkUnit").addEventListener("change", e => {
-    const nu = e.target.value, v = parseNum($("rkKg").value);
-    if (v != null && !isNaN(v) && nu !== rkUnit) $("rkKg").value = fmt(nu === "lbs" ? v * KG_LBS : v / KG_LBS);
-    rkUnit = nu; store.set("shadowUnit", nu);
+    const nu = e.target.value;
+    ["rkKg", "rkKgX"].forEach(id => { const v = parseNum($(id).value);
+      if (v != null && !isNaN(v) && nu !== rkUnit) $(id).value = fmt(nu === "lbs" ? v * KG_LBS : v / KG_LBS); });
+    rkUnit = nu; store.set("shadowUnit", nu); $("rkUnitX").textContent = nu;
   });
   $("rkCancel").addEventListener("click", () => { const id = rkEdit?.id; renderRackets(); id ? rkFocus(id, "restring") : $("rkAdd").focus(); });
   $("rkForm").addEventListener("submit", e => {
@@ -1651,17 +1714,23 @@ input.num{width:90px}
     const t = parseNum($("rkKg").value);
     const kg = t == null ? null : rkUnit === "lbs" ? t / KG_LBS : t;
     if (kg != null && (isNaN(kg) || kg < 4 || kg > 20)) return err("Tension inattendue : vérifie le nombre et l'unité (kg ou lbs).", "rkKg");
+    const tx = parseNum($("rkKgX").value);
+    let kgX = tx == null ? null : rkUnit === "lbs" ? tx / KG_LBS : tx;
+    if (kgX != null && (isNaN(kgX) || kgX < 4 || kgX > 20)) return err("Tension des travers inattendue : vérifie le nombre et l'unité (kg ou lbs).", "rkKgX");
+    if (kgX != null && kg == null) return err("Indique d'abord la tension des montants.", "rkKg");
+    if (kgX != null) kgX = Math.round(kgX * 1000) / 1000;
     const tg = parseNum($("rkTarget").value);
     if (tg == null || isNaN(tg) || tg < 5 || tg > 300) return err("Objectif : entre 5 et 300 séances.", "rkTarget");
     const price = parseNum($("rkPrice").value);
     if (price != null && (isNaN(price) || price < 0)) return err("Prix : un nombre, par exemple 18 ou 18,50.", "rkPrice");
-    const entry = { d, str: $("rkStr").value.trim(), kg: kg == null ? null : Math.round(kg * 1000) / 1000,
+    const kgR = kg == null ? null : Math.round(kg * 1000) / 1000;
+    const entry = { d, str: $("rkStr").value.trim(), kg: kgR, ...(kgX != null && kgX !== kgR ? { kgX } : {}),
       price: price == null ? null : Math.round(price * 100) / 100, note: $("rkNoteIn").value.trim(), why: $("rkWhyField").hidden ? "" : $("rkWhy").value.trim(), brk: !isNew && $("rkBrk").checked };
     let id;
     if (isNew) {
       if (!premium && a.length >= 1) return openPremium(RK_PRO_TXT);
       id = "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-      a.push({ id, name: name.slice(0, 40), target: Math.round(tg), sessions: 0, list: [entry] });
+      a.push({ id, name: name.slice(0, 40), target: Math.round(tg), sessions: 0, list: [entry], ...(RK_COLORS[rkNewCol] ? { color: rkNewCol } : {}) });
     } else {
       id = r.id;
       r.list = (Array.isArray(r.list) ? r.list : []).concat(entry).sort((x, y) => x.d < y.d ? -1 : x.d > y.d ? 1 : 0);
@@ -1677,7 +1746,8 @@ input.num{width:90px}
     const l = lastStr(r) || {};
     const lines = ["Raquette : " + r.name];
     if (l.str) lines.push("Cordage : " + l.str);
-    if (l.kg != null) lines.push("Tension : " + tensBoth(l.kg));
+    if (hasX(l)) { lines.push("Tension des montants : " + tensBoth(l.kg)); lines.push("Tension des travers : " + tensBoth(l.kgX)); }
+    else if (l.kg != null) lines.push("Tension : " + tensBoth(l.kg));
     if (l.d) lines.push("Dernier cordage : " + dFr(l.d));
     if (l.note) lines.push("Note : " + l.note);
     const text = lines.join("\n");
@@ -1699,6 +1769,7 @@ input.num{width:90px}
     const a = rkAll(), id = b.closest("[data-id]").dataset.id, r = a.find(x => x.id === id); if (!r) return;
     const act = b.dataset.act;
     if (act !== "del") rkDel = null;
+    if (act !== "color" && act !== "setcol") rkPick = null;
     rkMsg("");
     if (act === "plus" || act === "minus") {
       r.sessions = Math.max(0, (r.sessions || 0) + (act === "plus" ? 1 : -1));
@@ -1708,6 +1779,24 @@ input.num{width:90px}
       if (act === "plus") { try { navigator.vibrate?.(30); } catch (err) {} }
     } else if (act === "restring") rkForm("restring", r);
     else if (act === "sheet") rkShare(r);
+    else if (act === "toggle") { rkExp.has(id) ? rkExp.delete(id) : rkExp.add(id); renderRackets(); rkFocus(id, "toggle"); }
+    else if (act === "fav") {
+      if (r.fav) delete r.fav; else r.fav = true;
+      rkSave(a); renderRackets(); rkFocus(id, "fav");
+      rkMsg(r.fav ? `${r.name} : favorite, affichée en haut de la liste.` : `${r.name} n'est plus favorite.`);
+    }
+    else if (act === "up" || act === "down") {
+      const g = rkGroup(a, r), i = g.findIndex(x => x.id === id), o = g[i + (act === "up" ? -1 : 1)];
+      if (o) { const ia = a.indexOf(r), ib = a.indexOf(o); a[ia] = o; a[ib] = r; rkSave(a); }
+      renderRackets();
+      const p = rkGroupPos(r); rkFocus(id, act === "up" && p.first ? "down" : act === "down" && p.last ? "up" : act);
+    }
+    else if (act === "color") { rkPick = rkPick === id ? null : id; renderRackets(); rkFocus(id, "color"); }
+    else if (act === "setcol") {
+      const c = b.dataset.c; if (RK_COLORS[c]) r.color = c; else delete r.color;
+      rkPick = null; rkSave(a); renderRackets(); rkFocus(id, "color");
+      rkMsg(RK_COLORS[c] ? `${r.name} : pastille ${c}.` : `${r.name} : pastille retirée.`);
+    }
     else if (act === "hist") { rkOpen.has(id) ? rkOpen.delete(id) : rkOpen.add(id); renderRackets(); rkFocus(id, "hist"); }
     else if (act === "del") {
       if (rkDel !== id) { rkDel = id; renderRackets(); rkFocus(id, "del"); return; }
