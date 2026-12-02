@@ -1,4 +1,4 @@
-// Service worker de Shadow Badminton : l'appli marche hors ligne dès le premier lancement,
+// Service worker de Shadow Malin – Badminton : l'appli marche hors ligne dès le premier lancement,
 // et envoie le bilan hebdomadaire en arrière-plan (appli installée, notifications activées).
 // Le numéro de CACHE est écrit par build.ps1 à partir de versions.json (numeroCache) :
 // À CHAQUE MISE EN LIGNE, augmenter numeroCache puis relancer build.ps1.
