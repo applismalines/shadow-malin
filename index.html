@@ -37,7 +37,7 @@
   --bg:#0d1719;
   --court:#1f6b52;
   --line:#f2f5ee;
-  --lit:#ffd23f;
+  --lit:#fdc92a;
   --lit-ink:#1b1606;
   --ink:#eef3ef;
   --muted:#93aba3;
@@ -67,13 +67,13 @@ body{
 button{font:600 15px var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:10px 16px;cursor:pointer}
 button:disabled{opacity:.45;cursor:default}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--lit);outline-offset:2px}
-button.primary{background:var(--lit);color:var(--lit-ink);border-color:var(--lit);font-weight:700}
+button.primary{background:var(--btn,var(--lit));color:var(--btn-ink,var(--lit-ink));border-color:var(--btn,var(--lit));font-weight:700}
 button.ghost{background:transparent}
-.badge{font:800 13px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;padding:7px 10px;border-radius:999px;border:1.5px solid var(--lit);color:var(--lit);background:transparent}
+.badge{font:800 13px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;padding:7px 10px;border-radius:999px;border:1.5px solid var(--lit);color:var(--lit-txt,var(--lit));background:transparent}
 .badge.on{background:var(--lit);color:var(--lit-ink)}
 .stage{grid-area:stage;position:relative;min-height:0;cursor:pointer}
 #court{width:100%;height:100%;display:block}
-.count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-family:var(--display);font-weight:800;font-size:clamp(90px,30vmin,240px);color:var(--lit);text-shadow:0 4px 30px rgba(0,0,0,.6)}
+.count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-family:var(--display);font-weight:800;font-size:clamp(90px,30vmin,240px);color:var(--lit-txt,var(--lit));text-shadow:0 4px 30px rgba(0,0,0,.6)}
 .toast{position:absolute;left:50%;top:14%;transform:translateX(-50%);pointer-events:none;font:800 clamp(26px,8vw,52px)/1 var(--display);text-transform:uppercase;letter-spacing:.03em;background:var(--lit);color:var(--lit-ink);padding:10px 18px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.5);white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
 .foot{grid-area:foot;display:flex;flex-direction:column;gap:8px}
 #zoneLabel{font-family:var(--display);font-weight:800;text-transform:uppercase;letter-spacing:.04em;font-size:clamp(18px,4.5vw,28px);line-height:1.05;text-align:center;color:var(--muted);text-wrap:balance}
@@ -81,7 +81,7 @@ button.ghost{background:transparent}
 .bubbles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .bubble{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:var(--panel);border:1px solid var(--edge);min-width:0}
 .bubble i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--lit);color:var(--lit-ink);font:800 15px/1 var(--display);font-style:normal}
-.bubble.streak i{background:var(--feint)}
+.bubble.streak i{background:var(--feint);color:var(--feint-ink,var(--lit-ink))}
 .bubble div{display:flex;flex-direction:column;gap:2px;min-width:0}
 .bubble b{font:800 21px/1 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
 .bubble span{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -95,22 +95,23 @@ button.ghost{background:transparent}
 .nav button.dot::after{content:"";position:absolute;top:4px;right:4px;width:10px;height:10px;border-radius:50%;background:var(--lit);box-shadow:0 0 0 2px var(--panel)}
 
 /* SVG terrain */
-.surface{fill:var(--court)}
+.surface{fill:var(--terrain,var(--court))}
 .ln{stroke:var(--line);stroke-width:.06;fill:none}
 .ln.faint{stroke-opacity:.35}
 .net{fill:var(--line);fill-opacity:.18}
 .netTop{stroke:var(--line);stroke-width:.07}
-.zone rect{fill:var(--lit);fill-opacity:0;stroke:var(--line);stroke-opacity:.22;stroke-width:.03;stroke-dasharray:.12 .1;transition:fill-opacity .12s}
+.zone rect{fill:var(--zone,var(--lit));fill-opacity:0;stroke:var(--line);stroke-opacity:.22;stroke-width:.03;stroke-dasharray:.12 .1;transition:fill-opacity .12s}
 .zone text{fill:var(--line);fill-opacity:.5;font-family:var(--display);font-weight:600;font-size:.42px;text-anchor:middle;dominant-baseline:middle;text-transform:uppercase}
 .zone.on rect{fill-opacity:.95}
-.zone.feint rect{fill:var(--feint);fill-opacity:.9}
-.zone.on text,.zone.feint text{fill:var(--lit-ink);fill-opacity:1;font-weight:800}
+.zone.feint rect{fill:var(--feinte,var(--feint));fill-opacity:.9}
+.zone.on text,.zone.feint text{fill:var(--zone-ink,var(--lit-ink));fill-opacity:1;font-weight:800}
+.zone.feint text{fill:var(--feinte-ink,var(--lit-ink))}
 .zone.off rect{stroke-opacity:.08}
 .zone.off text{fill-opacity:.15}
 .base circle{fill:none;stroke:var(--line);stroke-opacity:.5;stroke-width:.04;stroke-dasharray:.1 .08}
 .base.on circle{fill:var(--line);fill-opacity:.9;stroke-opacity:1;stroke-dasharray:none}
 .base text{fill:var(--line);fill-opacity:.5;font:600 .26px var(--body);text-anchor:middle;dominant-baseline:middle}
-.base.on text{fill:var(--lit-ink);fill-opacity:1}
+.base.on text{fill:var(--line-ink,var(--lit-ink));fill-opacity:1}
 .manual .zone{cursor:pointer}
 
 /* Panneaux */
@@ -163,7 +164,7 @@ select{width:auto;max-width:100%}
 .kpi span{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 .chart{background:var(--panel);border-radius:10px;padding:10px}
 .chart svg{width:100%;height:auto;display:block}
-.chart .barR{fill:var(--lit)}
+.chart .barR{fill:var(--graph,var(--lit))}
 .chart .grid{stroke:var(--edge);stroke-width:1}
 .chart text{fill:var(--muted);font:500 11px var(--body)}
 .hist{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
@@ -182,9 +183,9 @@ select{width:auto;max-width:100%}
 .promo{display:flex;flex-direction:column;gap:8px;padding:14px;border:1px dashed var(--lit);border-radius:12px}
 .promo b{font:800 19px/1.1 var(--display);text-transform:uppercase;letter-spacing:.02em}
 .promo span{color:var(--muted);line-height:1.4}
-a.btnLink{display:block;flex:1;text-align:center;text-decoration:none;font:700 15px var(--body);border-radius:10px;padding:14px 16px;background:var(--lit);color:var(--lit-ink);border:1px solid var(--lit)}
+a.btnLink{display:block;flex:1;text-align:center;text-decoration:none;font:700 15px var(--body);border-radius:10px;padding:14px 16px;background:var(--btn,var(--lit));color:var(--btn-ink,var(--lit-ink));border:1px solid var(--btn,var(--lit))}
 a.btnLink.ghost{background:transparent;color:var(--ink);border-color:var(--edge)}
-#colorRun{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;user-select:none;-webkit-user-select:none;background:#05080f;color:#fff;touch-action:manipulation;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+#colorRun{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;user-select:none;-webkit-user-select:none;background:var(--run,#05080f);color:var(--run-fg,#fff);touch-action:manipulation;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
 .cBig{font:800 min(34vw,30vh)/.9 var(--display);text-transform:uppercase;text-align:center;overflow-wrap:anywhere}
 .cBig.cName{font-size:min(18vw,16vh)}
 .cCount{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));font:800 26px var(--display);opacity:.7;font-variant-numeric:tabular-nums}
@@ -198,7 +199,7 @@ a.btnLink.ghost{background:transparent;color:var(--ink);border-color:var(--edge)
 /* Version Pro */
 .feat{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none}
 .feat li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:2px 10px}
-.feat li i{grid-row:span 2;font:800 22px/1 var(--display);color:var(--lit);font-style:normal}
+.feat li i{grid-row:span 2;font:800 22px/1 var(--display);color:var(--lit-txt,var(--lit));font-style:normal}
 .feat li b{font:800 19px/1.1 var(--display);text-transform:uppercase;letter-spacing:.02em}
 .feat li span{color:var(--muted);line-height:1.4}
 #buyMsg{min-height:1.2em;color:var(--ink)}
@@ -215,7 +216,7 @@ a.btnLink.ghost{background:transparent;color:var(--ink);border-color:var(--edge)
 .rkHead b{display:block;width:100%}
 .rkSub{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
 .rkChev{flex:none;color:var(--muted);font-size:16px}
-.rkStar{color:var(--lit)}
+.rkStar{color:var(--lit-txt,var(--lit))}
 .rk.compact{gap:8px;padding:10px 12px}
 .rk.compact .rkTop b{font-size:20px}
 .rk.compact .rkBar{height:5px}
@@ -235,7 +236,7 @@ a.btnLink.ghost{background:transparent;color:var(--ink);border-color:var(--edge)
 .rkQuick{flex:none;width:56px;min-height:44px;padding:0;font-size:18px}
 .rkOrder{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .rkOrder button{padding:10px 4px;font-size:14px;min-height:44px}
-.rkOrder button[aria-pressed="true"]{border-color:var(--lit);color:var(--lit)}
+.rkOrder button[aria-pressed="true"]{border-color:var(--lit);color:var(--lit-txt,var(--lit))}
 .rkColBtn{flex:none;width:44px;height:44px;margin:-10px -6px -10px -10px;padding:0;border:0;background:none;display:grid;place-items:center;border-radius:50%}
 .rkDot{display:block;width:22px;height:22px;border-radius:50%;box-shadow:0 0 0 2px var(--panel),0 0 0 3px var(--edge)}
 .rkDot.none{background:none;border:2px dashed var(--muted);box-shadow:none}
@@ -246,12 +247,12 @@ a.btnLink.ghost{background:transparent;color:var(--ink);border-color:var(--edge)
 .rkPal button[aria-pressed="true"] .rkDot{box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--ink)}
 .rkTop b{flex:1;min-width:0;font:800 22px/1.1 var(--display);text-transform:uppercase;letter-spacing:.02em;overflow-wrap:anywhere}
 .pill{flex:none;font:800 13px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;border-radius:999px;border:1.5px solid var(--edge);color:var(--ink)}
-.pill.soon{border-color:var(--lit);color:var(--lit)}
-.pill.due{border-color:var(--feint);background:var(--feint);color:#1d0b05}
+.pill.soon{border-color:var(--lit);color:var(--lit-txt,var(--lit))}
+.pill.due{border-color:var(--feint);background:var(--feint);color:var(--feint-ink,#1d0b05)}
 .sheet .rk p{color:var(--ink)}
 .sheet .rk p.rkStr{color:var(--muted)}
 .rkBar{height:8px;background:var(--panel-2);border-radius:4px;overflow:hidden}
-.rkBar i{display:block;height:100%;background:#5BA45F}
+.rkBar i{display:block;height:100%;background:var(--ok,#5BA45F)}
 .rk.soon .rkBar i{background:var(--lit)}
 .rk.due .rkBar i{background:var(--feint)}
 .rkCount{font-variant-numeric:tabular-nums;font-weight:600}
@@ -282,6 +283,9 @@ input.num{width:90px}
 #rkUnitX{width:63px;padding-left:12px;box-sizing:border-box}
 #rkForm .field input,#rkForm .field select{min-height:44px}
 #rkForm .field select.wide{grid-column:1/-1;width:100%}
+.rkLibre{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;position:relative;cursor:pointer}
+.rkLibre input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.rkLibre:focus-within{outline:2px solid var(--lit)}
 /* Écrans : accueil, Shadow, explication (le terrain #app ne sert qu'à la séance) */
 .screen{position:fixed;inset:0;z-index:10;background:var(--bg);display:flex;flex-direction:column;overflow-y:auto}
 .scrIn{flex:1 0 auto;width:100%;max-width:560px;margin:0 auto;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;
@@ -298,26 +302,26 @@ input.num{width:90px}
 .fnList{flex:1 0 auto;display:flex;flex-direction:column;gap:12px}
 .fn{flex:1 1 auto;max-height:180px;display:flex;align-items:center;gap:16px;width:100%;text-align:left;padding:18px 16px;border-radius:18px;background:var(--panel);border:1px solid var(--edge);color:var(--ink);font:400 15px var(--body);position:relative;overflow:hidden}
 .fn::after{content:"";position:absolute;right:-40px;bottom:-60px;width:150px;height:150px;border-radius:50%;background:var(--deco,rgba(255,255,255,.035));pointer-events:none}
-#fnShadow{--deco:rgba(255,210,63,.07)}
-#rkBtn{--deco:rgba(147,171,163,.07)}
-#colBtn{--deco:rgba(78,168,255,.08)}
+#fnShadow{--deco:var(--deco1,rgba(253,201,42,.07))}
+#rkBtn{--deco:var(--deco1,rgba(147,171,163,.07))}
+#colBtn{--deco:var(--deco1,rgba(78,168,255,.08))}
 .fn>*{position:relative;z-index:1}
 .tip{margin:0;background:var(--panel-2);border:1px dashed var(--edge);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
-.tip .k{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--lit);font-weight:700;display:flex;align-items:center;gap:6px}
-.tip p{margin:0;line-height:1.4;color:#c3d3cd}
+.tip .k{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--lit-txt,var(--lit));font-weight:700;display:flex;align-items:center;gap:6px}
+.tip p{margin:0;line-height:1.4;color:var(--ink2,#c3d3cd)}
 .tip .linkBtn{font-size:13px;min-height:44px;margin:-8px 0 -10px}
 .fn.main{border:1.5px solid var(--lit)}
 .fnTxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .fnTxt b{font:800 24px/1 var(--display);text-transform:uppercase;letter-spacing:.03em}
-.fnTxt span{color:#c3d3cd;font-size:14px;line-height:1.35}
-.fnTxt em{font-style:normal;font-size:13px;font-weight:600;color:var(--lit)}
+.fnTxt span{color:var(--ink2,#c3d3cd);font-size:14px;line-height:1.35}
+.fnTxt em{font-style:normal;font-size:13px;font-weight:600;color:var(--lit-txt,var(--lit))}
 .fnTxt em.pill{align-self:flex-start;font-weight:800}
 .fnTxt em:empty{display:none}
-.pill.ok{border-color:#6fcf97;color:#6fcf97}
+.pill.ok{border-color:var(--ok,#6fcf97);color:var(--ok,#6fcf97)}
 .ico{flex:none;width:56px}
-.icoCourt{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:4px;background:var(--court);border-radius:6px;box-sizing:border-box}
+.icoCourt{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:4px;background:var(--terrain,var(--court));border-radius:6px;box-sizing:border-box}
 .icoCourt i{height:18px;border-radius:3px;border:1px dashed rgba(242,245,238,.45);box-sizing:border-box}
-.icoCourt i.on{background:var(--lit);border:0}
+.icoCourt i.on{background:var(--zone,var(--lit));border:0}
 .icoCol{display:grid;grid-template-columns:1fr 1fr;gap:4px}
 .icoCol i{height:26px;border-radius:6px}
 .chev{flex:none;color:var(--muted)}
@@ -339,8 +343,8 @@ input.num{width:90px}
 .setSaved{font-size:13px}
 .inBox .field select{grid-column:1/-1;width:100%;min-height:44px}
 #hub .go{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:3;box-shadow:0 -14px 18px var(--bg)}
-.linkBtn{background:none;border:0;padding:0 2px;min-height:44px;color:var(--lit);font-weight:600;align-self:flex-start;text-decoration:underline;text-underline-offset:3px}
-.linkBtn.soft{color:#c3d3cd;display:flex;gap:8px;align-items:center;text-decoration:none;font-weight:500;font-size:14px}
+.linkBtn{background:none;border:0;padding:0 2px;min-height:44px;color:var(--lit-txt,var(--lit));font-weight:600;align-self:flex-start;text-decoration:underline;text-underline-offset:3px}
+.linkBtn.soft{color:var(--ink2,#c3d3cd);display:flex;gap:8px;align-items:center;text-decoration:none;font-weight:500;font-size:14px}
 .go{margin-top:auto;min-height:60px;font-size:19px;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:12px}
 .hubMsg{margin:0;padding:10px 12px;border:1px solid var(--lit);border-radius:10px;background:var(--panel-2);line-height:1.4}
 .hubMsg:empty{display:none}
@@ -350,7 +354,7 @@ input.num{width:90px}
 .steps li{display:flex;gap:12px;align-items:flex-start;line-height:1.4}
 .steps li>i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--lit);color:var(--lit-ink);font:700 15px/28px var(--body);text-align:center;font-style:normal}
 .legal{margin:22px 0 8px;color:var(--muted);font-size:13px;line-height:1.5;text-align:center}
-.legal a{color:var(--lit)}
+.legal a{color:var(--lit-txt,var(--lit))}
 @media (prefers-reduced-motion:reduce){.zone rect{transition:none}}
 </style>
 </head>
@@ -396,7 +400,7 @@ input.num{width:90px}
       <svg class="ico" width="56" height="56" viewBox="0 0 46 46" fill="none" aria-hidden="true">
         <defs><clipPath id="rkIcoClip"><ellipse cx="0" cy="0" rx="6.5" ry="8.7"/></clipPath></defs>
         <g transform="translate(30.5 14.1) rotate(40)">
-          <g clip-path="url(#rkIcoClip)" stroke="#93aba3" stroke-width=".7">
+          <g clip-path="url(#rkIcoClip)" stroke="var(--muted)" stroke-width=".7">
             <path d="M-6 -10V10M-4 -10V10M-2 -10V10M0 -10V10M2 -10V10M4 -10V10M6 -10V10"/>
             <path d="M-7 -8H7M-7 -6H7M-7 -4H7M-7 -2H7M-7 0H7M-7 2H7M-7 4H7M-7 6H7M-7 8H7"/>
           </g>
@@ -404,13 +408,13 @@ input.num{width:90px}
           <path d="M-3 9.2L0 13.6L3 9.2" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
           <path d="M0 13.2V27" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
           <path d="M0 27V33" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
-          <path d="M-1.4 28.4l2.8 1.1M-1.4 30.8l2.8 1.1" stroke="#93aba3" stroke-width=".7"/>
+          <path d="M-1.4 28.4l2.8 1.1M-1.4 30.8l2.8 1.1" stroke="var(--muted)" stroke-width=".7"/>
         </g>
       </svg>
       <span class="fnTxt"><b>Mes raquettes</b><span>Suis l'usure de ton cordage et sache quand recorder.</span><em id="fnRkSub"></em></span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </button>
     <button type="button" class="fn" id="colBtn">
-      <span class="ico icoCol" aria-hidden="true"><i style="background:#ffd23f"></i><i style="background:#4ea8ff"></i><i style="background:#ff7a59"></i><i style="background:#6fcf97"></i></span>
+      <span class="ico icoCol" aria-hidden="true"><i style="background:#fdc92a"></i><i style="background:#4ea8ff"></i><i style="background:#ff7a59"></i><i style="background:#6fcf97"></i></span>
       <span class="fnTxt"><b>Réflexe couleurs</b><span>Travaille ta réaction : bouge selon la couleur qui s'affiche.</span></span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </button>
     </div>
@@ -419,6 +423,7 @@ input.num{width:90px}
       <p id="tipTxt" aria-live="polite"></p>
       <button type="button" class="linkBtn" id="tipNext">Une autre astuce</button>
     </aside>
+    <button type="button" class="linkBtn soft" data-couleurs>Changer les couleurs de l'appli</button>
     <p class="legal">Rien ne quitte ton téléphone : ni compte, ni pub, ni mesure d'audience.<br><a href="confidentialite.html">Confidentialité</a> · applis.malines@gmail.com</p>
   </div>
 </section>
@@ -480,7 +485,7 @@ input.num{width:90px}
           <option value="blue">Bleu</option>
           <option value="grey">Gris</option>
         </select>
-        <small>Couleurs des tapis de compétition. Le jaune des zones reste visible sur les trois.</small>
+        <small>Couleurs des tapis de compétition. Pour une couleur de ton choix, passe par « Choisir les couleurs ».</small>
       </div>
       <div class="field" data-pro>
         <label for="game">Jeu <span class="pro" data-protag>PRO</span></label>
@@ -560,6 +565,9 @@ input.num{width:90px}
       <div class="checks" data-pro>
         <label><input id="encourage" type="checkbox"> Encouragements du coach (fin de série, 10 dernières secondes) <span class="pro" data-protag>PRO</span></label>
       </div>
+      <h3>Apparence</h3>
+      <p>Une seule couleur pour toute l'appli, ou chaque élément à part : fonds, textes, boutons, terrain, zones.</p>
+      <div class="row"><button type="button" class="primary" data-couleurs>Choisir les couleurs</button></div>
       <p class="setSaved">Les réglages sont enregistrés dès que tu les changes.</p>
     </form>
     <div class="sheet inBox" id="histBox" role="region" aria-labelledby="histH">
@@ -583,28 +591,28 @@ input.num{width:90px}
     <h2 id="introH" class="big">Avant de commencer</h2>
     <figure class="introFig">
       <svg viewBox="0 0 300 230" role="img" aria-label="Le téléphone est sur un trépied juste devant le filet, de ton côté, écran vers toi ; tu te tiens au centre du terrain et tu cours vers la zone allumée.">
-        <rect x="40" y="18" width="220" height="200" rx="4" fill="#1f6b52"/>
-        <rect x="40" y="18" width="220" height="200" rx="4" fill="none" stroke="#f2f5ee" stroke-width="2"/>
-        <line x1="150" y1="18" x2="150" y2="218" stroke="#f2f5ee" stroke-width="1.5" opacity=".6"/>
-        <line x1="40" y1="70" x2="260" y2="70" stroke="#f2f5ee" stroke-width="1.5" opacity=".6"/>
-        <rect x="44" y="22" width="102" height="44" rx="6" fill="#ffd23f"/>
-        <line x1="20" y1="18" x2="280" y2="18" stroke="#f2f5ee" stroke-width="4"/>
-        <path d="M150 44 L139 62 M150 44 L161 62 M150 44 L150 64" stroke="#eef3ef" stroke-width="2" stroke-linecap="round"/>
-        <rect x="137" y="27" width="26" height="17" rx="3" fill="#0d1719" stroke="#ffd23f" stroke-width="2"/>
-        <circle cx="150" cy="140" r="12" fill="#eef3ef"/>
-        <circle cx="150" cy="140" r="22" fill="none" stroke="#eef3ef" stroke-width="1.5" stroke-dasharray="4 4" opacity=".7"/>
-        <path d="M140 128 L104 74" stroke="#ffd23f" stroke-width="3" fill="none" stroke-linecap="round"/>
-        <path d="M100 82 L104 74 L112 78" stroke="#ffd23f" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-        <text x="200" y="12" fill="#eef3ef" font-family="Barlow, sans-serif" font-size="11">filet</text>
-        <text x="168" y="40" fill="#eef3ef" font-family="Barlow, sans-serif" font-size="11">téléphone</text>
-        <text x="168" y="53" fill="#eef3ef" font-family="Barlow, sans-serif" font-size="11">sur trépied</text>
-        <text x="176" y="144" fill="#eef3ef" font-family="Barlow, sans-serif" font-size="11">toi, au centre</text>
+        <rect x="40" y="18" width="220" height="200" rx="4" fill="var(--terrain,#1f6b52)"/>
+        <rect x="40" y="18" width="220" height="200" rx="4" fill="none" stroke="var(--line)" stroke-width="2"/>
+        <line x1="150" y1="18" x2="150" y2="218" stroke="var(--line)" stroke-width="1.5" opacity=".6"/>
+        <line x1="40" y1="70" x2="260" y2="70" stroke="var(--line)" stroke-width="1.5" opacity=".6"/>
+        <rect x="44" y="22" width="102" height="44" rx="6" fill="var(--zone,var(--lit))"/>
+        <line x1="20" y1="18" x2="280" y2="18" stroke="var(--line)" stroke-width="4"/>
+        <path d="M150 44 L139 62 M150 44 L161 62 M150 44 L150 64" stroke="var(--line)" stroke-width="2" stroke-linecap="round"/>
+        <rect x="137" y="27" width="26" height="17" rx="3" fill="var(--bg)" stroke="var(--zone,var(--lit))" stroke-width="2"/>
+        <circle cx="150" cy="140" r="12" fill="var(--line)"/>
+        <circle cx="150" cy="140" r="22" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="4 4" opacity=".7"/>
+        <path d="M140 128 L104 74" stroke="var(--zone,var(--lit))" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M100 82 L104 74 L112 78" stroke="var(--zone,var(--lit))" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="200" y="12" fill="var(--ink)" font-family="Barlow, sans-serif" font-size="11">filet</text>
+        <text x="168" y="40" fill="var(--line)" font-family="Barlow, sans-serif" font-size="11">téléphone</text>
+        <text x="168" y="53" fill="var(--line)" font-family="Barlow, sans-serif" font-size="11">sur trépied</text>
+        <text x="176" y="144" fill="var(--line)" font-family="Barlow, sans-serif" font-size="11">toi, au centre</text>
       </svg>
     </figure>
     <ol class="steps">
       <li><i aria-hidden="true">1</i><span><b>Installe ton téléphone sur un trépied</b>, juste devant le filet de ton côté, écran tourné vers toi. Le haut de l'écran, c'est le filet.</span></li>
       <li><i aria-hidden="true">2</i><span><b>Place-toi au centre</b> du terrain, en position d'attente.</span></li>
-      <li><i aria-hidden="true">3</i><span><b>Quand une zone s'allume en jaune</b>, cours-y, fais le geste, puis reviens au centre. Touche l'écran pour faire une pause.</span></li>
+      <li><i aria-hidden="true">3</i><span><b>Quand une zone s'allume</b>, cours-y, fais le geste, puis reviens au centre. Touche l'écran pour faire une pause.</span></li>
     </ol>
     <button type="button" class="primary go" id="introGo">J'ai compris, on y va</button>
   </div>
@@ -697,7 +705,7 @@ input.num{width:90px}
 
     <h3>5. Couleur de la pastille</h3>
     <div class="rkDemo" inert aria-hidden="true"><div class="rkPal"><span class="rkFakeDot"><i class="rkDot" style="background:#e5484d"></i></span><span class="rkFakeDot"><i class="rkDot" style="background:#f97316"></i></span><span class="rkFakeDot"><i class="rkDot" style="background:#fdc92a"></i></span><span class="rkFakeDot"><i class="rkDot" style="background:#22c55e"></i></span><span class="rkFakeDot on"><i class="rkDot" style="background:#3b82f6"></i></span><span class="rkFakeDot"><i class="rkDot" style="background:#a855f7"></i></span><span class="rkFakeDot"><i class="rkDot" style="background:#ec4899"></i></span><span class="rkFakeDot"><i class="rkDot" style="background:#f2f5ee"></i></span><span class="rkFakeDot"><i class="rkDot" style="background:#111111"></i></span><span class="rkFakeDot"><i class="rkDot none"></i></span></div></div>
-    <p>Ouvre la carte, puis touche la pastille à gauche du nom&nbsp;: choisis parmi 9 couleurs, ou le rond en pointillés pour ne pas en mettre. Une raquette ajoutée avant cette fonction a une pastille en pointillés&nbsp;: touche-la pour lui donner sa couleur.</p>
+    <p>Ouvre la carte, puis touche la pastille à gauche du nom&nbsp;: choisis parmi 9 couleurs, le rond arc-en-ciel pour la couleur de ton choix, ou le rond en pointillés pour ne pas en mettre. Une raquette ajoutée avant cette fonction a une pastille en pointillés&nbsp;: touche-la pour lui donner sa couleur.</p>
 
     <h3>6. Favorites</h3>
     <p>Ouvre la carte et touche «&nbsp;☆ Favorite&nbsp;»&nbsp;: la raquette prend une ★ et passe en haut de la liste. Touche «&nbsp;★ Favorite&nbsp;» pour l'enlever des favorites. Mets en favorite ta raquette de match ou celles que tu utilises le plus.</p>
@@ -826,6 +834,150 @@ input.num{width:90px}
 <div id="colorRun" hidden></div>
 
 <script>
+/* ===== Couleurs de l'appli : module commun aux Applis Malines (règle du 24/12/2026 : tout est personnalisable) =====
+   Chaque appli décrit ses éléments (variable CSS, rôle). On enregistre les choix bruts ; à l'affichage, une couleur qui rendrait
+   le texte illisible est rapprochée du noir ou du blanc. Sans aucun choix, rien n'est touché : l'appli garde ses couleurs d'origine. */
+const Couleurs=(()=>{
+  const num=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),hexa=a=>'#'+a.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+  const mel=(a,b,t)=>{const x=num(a),y=num(b);return hexa(x.map((v,i)=>v+(y[i]-v)*t))};
+  const clarte=x=>{const[r,v,b]=num(x).map(c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4});return .2126*r+.7152*v+.0722*b};
+  const contraste=(a,b)=>{const x=clarte(a),y=clarte(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+  const pire=(x,fonds)=>Math.min(...fonds.map(f=>contraste(x,f)));
+  const encre=(...fonds)=>pire('#000000',fonds)>=pire('#ffffff',fonds)?'#000000':'#ffffff';
+  const lisible=(x,fonds,mini)=>{const e=encre(...fonds);let y=x;for(let i=1;i<=20&&pire(y,fonds)<mini;i++)y=mel(x,e,i/20);return y};
+  const valide=x=>{let v=String(x||'').trim().toLowerCase();if(v[0]!=='#')v='#'+v;if(/^#[0-9a-f]{3}$/.test(v))v='#'+[...v.slice(1)].map(c=>c+c).join('');return /^#[0-9a-f]{6}$/.test(v)?v:null};
+  const rac=document.documentElement;let C=null,poses=[],passe=[],boite=null,avant=null,clair=false,saisie='#852424',toile=null,cible=null,attente='',visee=null;
+  const tout=()=>{const o=C.lire();return o&&typeof o==='object'&&!Array.isArray(o)?o:{}};
+  const theme=()=>C.theme?C.theme():'unique';
+  const ferme=e=>!!(e.pro&&!C.estPro());
+  const choix=()=>{const o=tout()[theme()]||{},r={};for(const e of C.elements)if(!ferme(e)&&valide(o[e.id]))r[e.id]=valide(o[e.id]);return r};
+  const nettoyer=()=>{poses.forEach(v=>rac.style.removeProperty(v));poses=[]};
+  const poser=(v,x)=>{rac.style.setProperty(v,x);poses.push(v)};
+  /* Couleurs d'origine : lues dans la feuille de style, une fois nos variables retirées */
+  function origine(){const garde=poses.map(v=>[v,rac.style.getPropertyValue(v)]);garde.forEach(([v])=>rac.style.removeProperty(v));const s=getComputedStyle(rac),r={};
+    for(const e of C.elements){const lu=v=>valide(s.getPropertyValue(v));r[e.id]=lu(e.v)||(e.def[0]==='#'?e.def:lu(e.def))}garde.forEach(([v,x])=>rac.style.setProperty(v,x));return r}
+  function calculer(){const ch=choix(),b=origine(),c={};
+    for(const e of C.elements){const suit=e.def&&e.def[0]!=='#'&&C.elements.find(x=>x.v===e.def);c[e.id]=ch[e.id]||(suit&&ch[suit.id])||b[e.id]}
+    const fonds=C.elements.filter(e=>e.role==='fond').map(e=>e.id),F=[c[fonds[0]]];
+    /* Une carte à l'opposé du fond rendrait un même texte illisible sur l'un des deux : on la rapproche du fond */
+    for(const id of fonds.slice(1)){const x=c[id];for(let i=1;i<=20&&Math.max(pire('#000000',[...F,c[id]]),pire('#ffffff',[...F,c[id]]))<5;i++)c[id]=mel(x,F[0],i/20);F.push(c[id])}
+    const v={};
+    for(const e of C.elements){const x=c[e.id];
+      if(e.role==='texte')c[e.id]=lisible(x,F,4.5);
+      else if(e.role==='accent'){v[e.v+'-txt']=lisible(x,F,4.5);c[e.id]=lisible(x,F,e.mini||3)}
+      else if(e.role==='sur')c[e.id]=lisible(x,[c[e.sur]],e.mini||3);
+      if(e.encre)v[e.encre]=encre(c[e.id])}
+    return{ch,c,F,v}}
+  function appliquer(){nettoyer();const{ch,c,F,v}=calculer();
+    if(Object.keys(ch).length){
+      for(const e of C.elements){const suit=e.def&&e.def[0]!=='#'&&!ch[e.id];if(!suit)poser(e.v,c[e.id]);else if(e.encre)delete v[e.encre]}
+      if(C.derive)Object.assign(v,C.derive(c,F,{mel,lisible,encre,ecart:(a,b)=>Math.hypot(...num(a).map((x,i)=>x-num(b)[i])),lu:n=>valide(getComputedStyle(rac).getPropertyValue(n))}));
+      for(const k in v)poser(k,v[k]);
+      rac.style.colorScheme=encre(F[0])==='#000000'?'light':'dark'}
+    else rac.style.colorScheme='';
+    const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',F[0])}
+  function garder(o){const t=tout();if(Object.keys(o).length)t[theme()]=o;else delete t[theme()];C.ecrire(t);appliquer();if(C.apres)C.apres()}
+  const changer=f=>{passe.push([theme(),JSON.stringify(tout()[theme()]||{})]);if(passe.length>40)passe.shift();const o={...(tout()[theme()]||{})};garder(f(o)||o)};
+  /* Toute l'appli à partir d'une seule couleur, en version sombre ou claire */
+  function accorder(x,cl){const o={},vers=cl?'#ffffff':'#000000',rang={fond:cl?.93:.84,carte:cl?.84:.72,carte2:cl?.76:.62,trait:cl?.55:.42,terrain:cl?.4:.62};
+    for(const e of C.elements){if(ferme(e)||!e.uni)continue;
+      o[e.id]=e.uni==='texte'?mel(x,cl?'#000000':'#ffffff',cl?.8:.92):e.uni==='doux'?mel(x,cl?'#000000':'#ffffff',cl?.5:.62):e.uni==='accent'?x:mel(x,vers,rang[e.uni])}
+    return o}
+  /* ----- fenêtre ----- */
+  const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const IDEES=['#852424','#c2410c','#fdc92a','#2e7d32','#0f766e','#2563eb','#7c3aed','#db2777','#64748b'];
+  const GOUTTE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 7l4 4M14 8l-9 9-1 3 3-1 9-9M12 6l6 6M15 9l3-3a2.100 2.100 0 0 0-3-3l-3 3"/></svg>';
+  const U=()=>C.ui;
+  function style(){const u=U(),s=document.createElement('style');s.textContent=`
+.clr{position:fixed;inset:0;z-index:60;background:var(${u.fond});color:var(${u.texte});overflow:auto;font-size:16px;line-height:1.4}
+.clr-in{max-width:560px;margin:0 auto;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.clr-tete{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;background:var(${u.fond});padding-block:8px;z-index:2}
+.clr h2,.clr h3{margin:0;display:block;color:var(${u.texte});text-transform:none;letter-spacing:0}.clr h2{font-size:1.5rem;font-weight:800}.clr h3{font-size:1.1rem;font-weight:700}
+.clr-bloc{background:var(${u.carte});border:1px solid var(${u.trait});border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.clr p{margin:0;color:var(${u.doux});font-size:.9rem;line-height:1.4}
+.clr-l{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.clr-l.el{flex-wrap:nowrap;border-top:1px solid var(${u.trait});padding-top:10px}
+.clr-l.el>span{flex:1;min-width:0;font-weight:600;font-size:.95rem;overflow-wrap:anywhere}.clr-l.el small{display:block;font-weight:400;color:var(${u.doux});font-size:.8rem}
+.clr button{font:inherit;font-weight:600;font-size:.95rem;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(${u.trait});background:var(${u.fond});color:var(${u.texte});cursor:pointer;width:auto;flex:none;margin:0}
+.clr button:disabled{opacity:.45;cursor:default}
+.clr button.fort,.clr button[aria-pressed=true]{background:var(${u.bouton},var(${u.boutonDef}));color:var(${u.boutonEncre},${u.encreDef});border-color:transparent}
+.clr button.pt{width:44px;padding:0;border-radius:50%}
+.clr button:focus-visible,.clr input:focus-visible,.clr label:focus-within{outline:2px solid var(${u.texte});outline-offset:2px}
+.clr input[type=color]{appearance:none;-webkit-appearance:none;width:48px;height:44px;min-height:44px;padding:0;border:2px solid var(${u.doux});border-radius:10px;background:none;cursor:pointer;flex:none}
+.clr input[type=color]::-webkit-color-swatch-wrapper{padding:0}.clr input[type=color]::-webkit-color-swatch{border:0;border-radius:7px}
+.clr input[type=text]{font:inherit;font-size:16px;width:6.4em;flex:none;min-height:44px;box-sizing:border-box;padding:6px 8px;border:1px solid var(${u.doux});border-radius:10px;background:var(${u.fond});color:var(${u.texte});text-transform:none}
+.clr button.pt svg{width:22px;height:22px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.clr [data-zone]:empty{display:none}.clr [data-zone]{display:flex;flex-direction:column;gap:10px}
+.clr .vue{width:44px;height:44px;border-radius:50%;border:2px solid var(${u.doux});box-sizing:border-box;flex:none}
+.clr canvas{width:100%;height:auto;border-radius:10px;touch-action:none;cursor:crosshair;display:block}
+@media(max-width:520px){.clr-l.el{flex-wrap:wrap;justify-content:flex-end}.clr-l.el:has(button)>span{flex:1 1 100%}}`;document.head.appendChild(s)}
+  function dessiner(){if(!boite)return;const y=boite.scrollTop,{ch,c}=calculer(),bruts=ch;
+    const groupes=[...new Set(C.elements.map(e=>e.groupe))];
+    boite.innerHTML=`<div class="clr-in"><div class="clr-tete"><h2 id="clrT">Couleurs</h2><button type="button" data-k="fermer">Fermer</button></div>
+    ${C.themes?`<div class="clr-l" role="group" aria-label="Thème à régler">${C.themes.map(([k,n])=>`<button type="button" data-k="theme" data-v="${k}" aria-pressed="${theme()===k}">${n}</button>`).join('')}</div><p>Chaque thème garde ses propres couleurs.</p>`:''}
+    <div class="clr-bloc"><h3>Une seule couleur pour toute l'appli</h3><p>Choisis une couleur : fonds, textes, boutons et contours s'accordent.</p>
+      <div class="clr-l">${IDEES.map(x=>`<button type="button" class="pt" data-k="idee" data-v="${x}" data-fond="${x}" aria-label="Couleur ${x}"></button>`).join('')}</div>
+      <div class="clr-l"><input type="color" data-k="uni" value="${saisie}" aria-label="Couleur de toute l'appli"><input type="text" data-k="uniTexte" value="${saisie}" maxlength="7" aria-label="Code de la couleur" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button type="button" data-k="pipette" data-v="">Pipette sur une photo</button><input type="file" accept="image/*" data-k="photo" hidden></div>
+      <div data-zone=""></div>
+      ${C.themes?'':`<div class="clr-l" role="group" aria-label="Fond"><button type="button" data-k="clair" data-v="0" aria-pressed="${!clair}">Fond sombre</button><button type="button" data-k="clair" data-v="1" aria-pressed="${clair}">Fond clair</button></div>`}
+      <button type="button" class="fort" data-k="appliquer">Appliquer à toute l'appli</button></div>
+    <div class="clr-l"><button type="button" data-k="annuler" ${passe.some(p=>p[0]===theme())?'':'disabled'}>Annuler le dernier changement</button><button type="button" data-k="raz" ${Object.keys(tout()[theme()]||{}).length?'':'disabled'}>Couleurs d'origine</button></div>
+    ${groupes.map(g=>`<div class="clr-bloc"><h3>${g}</h3>${C.elements.filter(e=>e.groupe===g).map(e=>{if(ferme(e))return`<div class="clr-l el"><span>${e.nom}<small>Avec la version Pro</small></span></div>`;
+      const x=bruts[e.id]||c[e.id],aj=bruts[e.id]&&c[e.id]!==bruts[e.id];
+      return`<div class="clr-l el"><span>${e.nom}${aj?'<small>Ajustée pour rester lisible</small>':''}</span><button type="button" class="pt" data-k="un" data-v="${e.id}" aria-label="${esc(e.nom)} : couleur d'origine" ${bruts[e.id]?'':'disabled'}>↺</button><button type="button" class="pt" data-k="pipette" data-v="${e.id}" aria-label="${esc(e.nom)} : pipette sur une photo" aria-expanded="${cible===e.id}">${GOUTTE}</button><input type="text" data-k="texte" data-v="${e.id}" value="${x}" maxlength="7" aria-label="${esc(e.nom)} : code" autocomplete="off" autocapitalize="off" spellcheck="false"><input type="color" data-k="el" data-v="${e.id}" value="${x}" aria-label="${esc(e.nom)}"></div><div data-zone="${e.id}"></div>`}).join('')}</div>`).join('')}
+    ${C.note?`<p>${C.note}</p>`:''}<p>L'icône de l'appli ne change pas. Tes couleurs restent sur ce téléphone.</p></div>`;
+    boite.querySelectorAll('[data-fond]').forEach(b=>{b.style.background=b.dataset.fond});montrerPhoto();boite.scrollTop=y}
+  const prendre=x=>{saisie=x;for(const k of['uni','uniTexte']){const i=boite.querySelector(`[data-k="${k}"]`);if(i)i.value=x}};
+  /* Pipette, pour toute l'appli (cible '') ou un seul élément (son id). La photo est lue sur le téléphone, jamais envoyée ;
+     elle sert à plusieurs éléments de suite, puis elle est oubliée à la fermeture de la fenêtre. */
+  const zone=id=>[...boite.querySelectorAll('[data-zone]')].find(z=>z.dataset.zone===id);
+  const boutonPipette=id=>[...boite.querySelectorAll('button[data-k=pipette]')].find(b=>b.dataset.v===id);
+  const choisirPhoto=id=>{attente=id;const i=boite.querySelector('[data-k=photo]');i.value='';i.click()};
+  async function photo(f){const id=attente,ici=boite;
+    try{const im=await createImageBitmap(f),r=Math.min(1,720/Math.max(im.width,im.height)),t=document.createElement('canvas');
+      t.width=Math.max(1,Math.round(im.width*r));t.height=Math.max(1,Math.round(im.height*r));t.getContext('2d',{willReadFrequently:true}).drawImage(im,0,0,t.width,t.height);im.close();
+      if(boite!==ici)return;
+      t.addEventListener('pointerdown',e=>{try{t.setPointerCapture(e.pointerId)}catch(_){}viser(e)});t.addEventListener('pointermove',e=>{if(e.buttons)viser(e)});
+      toile=t;cible=id;visee=null;dessiner();const z=zone(id);if(z)z.scrollIntoView({block:'nearest'})}
+    catch(e){if(boite!==ici)return;const z=zone(id);if(!z)return;const p=document.createElement('p');p.setAttribute('role','alert');p.textContent='Cette image ne peut pas être lue. Essaie avec une photo JPEG ou PNG.';z.prepend(p)}}
+  /* Moyenne de 5 × 5 points, pour ne pas dépendre d'un seul pixel */
+  function viser(e){const t=toile,g=t.getContext('2d'),b=t.getBoundingClientRect(),px=Math.min(t.width-1,Math.max(0,Math.round((e.clientX-b.left)*t.width/b.width))),py=Math.min(t.height-1,Math.max(0,Math.round((e.clientY-b.top)*t.height/b.height)));
+    const x0=Math.max(0,px-2),y0=Math.max(0,py-2),d=g.getImageData(x0,y0,Math.min(5,t.width-x0),Math.min(5,t.height-y0)).data,m=[0,0,0];for(let i=0;i<d.length;i+=4)for(let j=0;j<3;j++)m[j]+=d[i+j];
+    visee=hexa(m.map(v=>v/(d.length/4)));if(cible==='')prendre(visee);montrerVisee()}
+  function montrerVisee(){const z=zone(cible);if(!z)return;const v=z.querySelector('.vue'),b=z.querySelector('[data-k=garderPhoto]');
+    if(v){v.style.background=visee||'';z.querySelector('[data-code]').textContent=visee||''}if(b)b.disabled=!visee}
+  function montrerPhoto(){if(cible===null||!toile)return;const z=zone(cible);if(!z){cible=null;return}
+    const p=document.createElement('p'),l=document.createElement('div');l.className='clr-l';
+    p.textContent=cible===''?"Touche la photo pour prendre une couleur, puis « Appliquer à toute l'appli ».":'Touche la photo pour prendre une couleur, puis « Utiliser ».';
+    l.innerHTML=(cible===''?'':'<span class="vue"></span><span data-code></span><button type="button" class="fort" data-k="garderPhoto">Utiliser</button>')+'<button type="button" data-k="autrePhoto">Autre photo</button><button type="button" data-k="finPhoto">Fermer la photo</button>';
+    z.replaceChildren(p,toile,l);montrerVisee()}
+  function clic(e){const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k,v=b.dataset.v;
+    if(k==='fermer')return fermer();
+    if(k==='idee')return prendre(v);
+    if(k==='pipette'&&!toile)return choisirPhoto(v);
+    if(k==='autrePhoto')return choisirPhoto(cible);
+    if(k==='pipette'||k==='finPhoto'||k==='garderPhoto'){const id=k==='pipette'?v:cible,x=visee;
+      if(k==='garderPhoto'&&x)changer(o=>{o[id]=x});
+      cible=k==='pipette'&&cible!==v?v:null;visee=null;dessiner();const p=boutonPipette(id);if(p)p.focus({preventScroll:true});return}
+    if(k==='theme'){C.changerTheme(v);appliquer()}
+    else if(k==='clair'){clair=v==='1';boite.querySelectorAll('[data-k=clair]').forEach(x=>x.setAttribute('aria-pressed',String((x.dataset.v==='1')===clair)));return}
+    else if(k==='appliquer')changer(()=>accorder(saisie,C.themes?C.clair():clair));
+    else if(k==='annuler'){const i=passe.map(p=>p[0]).lastIndexOf(theme());if(i>=0)garder(JSON.parse(passe.splice(i,1)[0][1]))}
+    else if(k==='raz')changer(()=>({}));
+    else if(k==='un')changer(o=>{delete o[v]});
+    dessiner()}
+  function change(e){const t=e.target,k=t.dataset.k,v=t.dataset.v;
+    if(k==='photo'){if(t.files&&t.files[0])photo(t.files[0]);return}
+    if(k==='uni'||k==='uniTexte'){prendre(valide(t.value)||saisie);return}
+    if(k==='el'||k==='texte'){const x=valide(t.value);if(x)changer(o=>{o[v]=x});dessiner();const f=boite.querySelector(`[data-k="${k}"][data-v="${v}"]`);if(f)f.focus({preventScroll:true})}}
+  function ouvrir(){if(boite)return;avant=document.activeElement;clair=encre(calculer().F[0])==='#000000';boite=document.createElement('div');boite.className='clr';
+    boite.setAttribute('role','dialog');boite.setAttribute('aria-modal','true');boite.setAttribute('aria-labelledby','clrT');
+    boite.addEventListener('click',clic);boite.addEventListener('change',change);boite.addEventListener('keydown',e=>{if(e.key==='Escape')fermer()});
+    document.body.appendChild(boite);dessiner();boite.querySelector('[data-k=fermer]').focus()}
+  function fermer(){if(!boite)return;boite.remove();boite=null;toile=cible=visee=null;if(avant&&avant.isConnected)avant.focus()}
+  return{init(cfg){C=cfg;style();appliquer()},appliquer,ouvrir,valide,encre:x=>encre(x)}
+})();
+
 (() => {
   const $ = id => document.getElementById(id);
   const NS = "http://www.w3.org/2000/svg";
@@ -860,7 +1012,7 @@ input.num{width:90px}
   achete = store.get("shadowAchat", false) === true;      // achat intégré Google Play
   const isPro = () => BUILD_PRO || unlocked || achete || trialLeft() > 0;
   let premium = isPro();
-  function refreshPremium() { const v = isPro(); if (v !== premium) { premium = v; sanitize(); save(); applyLocks(); draw(); } refreshHome(); }
+  function refreshPremium() { const v = isPro(); if (v !== premium) { premium = v; Couleurs.appliquer(); sanitize(); save(); applyLocks(); draw(); } refreshHome(); }
   async function sha(s) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 16); }
   async function tryUnlock(raw) {
     const c = String(raw || "").trim().toUpperCase().replace(/\s/g, "");
@@ -870,6 +1022,31 @@ input.num{width:90px}
     return false;
   }
   function setPremium(v) { unlocked = v; store.set("shadowPremium", v); refreshPremium(); }
+  // ================= COULEURS DE L'INTERFACE =================
+  Couleurs.init({ lire: () => store.get("shadowCouleurs", {}), ecrire: v => store.set("shadowCouleurs", v), estPro: () => isPro(),
+    ui: { fond:"--bg", carte:"--panel", trait:"--edge", texte:"--ink", doux:"--muted", bouton:"--btn", boutonDef:"--lit", boutonEncre:"--btn-ink", encreDef:"var(--lit-ink)" },
+    note: "La pastille de chaque raquette se choisit dans « Mes raquettes ».",
+    elements: [
+      {id:"fond",nom:"Fond de l’écran",groupe:"Fonds et contours",v:"--bg",role:"fond",uni:"fond"},
+      {id:"carte",nom:"Cartes et boutons discrets",groupe:"Fonds et contours",v:"--panel",role:"fond",uni:"carte"},
+      {id:"carte2",nom:"Encadrés dans les cartes",groupe:"Fonds et contours",v:"--panel-2",role:"fond",uni:"carte2"},
+      {id:"trait",nom:"Contours et séparations",groupe:"Fonds et contours",v:"--edge",role:"libre",uni:"trait"},
+      {id:"texte",nom:"Texte",groupe:"Textes",v:"--ink",role:"texte",uni:"texte"},
+      {id:"doux",nom:"Texte secondaire",groupe:"Textes",v:"--muted",role:"texte",uni:"doux"},
+      {id:"accent",nom:"Couleur principale",groupe:"Boutons et accents",v:"--lit",role:"accent",encre:"--lit-ink",uni:"accent"},
+      {id:"bouton",nom:"Boutons principaux",groupe:"Boutons et accents",v:"--btn",role:"accent",def:"--lit",encre:"--btn-ink"},
+      {id:"terrain",nom:"Terrain",groupe:"Terrain",v:"--terrain",role:"libre",def:"--court",pro:true,uni:"terrain"},
+      {id:"lignes",nom:"Lignes et noms des zones",groupe:"Terrain",v:"--line",role:"sur",sur:"terrain",encre:"--line-ink"},
+      {id:"zone",nom:"Zone allumée",groupe:"Terrain",v:"--zone",role:"sur",sur:"terrain",mini:3,def:"--lit",encre:"--zone-ink"},
+      {id:"feinte",nom:"Feinte",groupe:"Terrain",v:"--feinte",role:"sur",sur:"terrain",mini:3,def:"--feint",encre:"--feinte-ink"},
+      {id:"run",nom:"Compte à rebours de Réflexe couleurs",groupe:"Terrain",v:"--run",role:"libre",def:"#05080f",encre:"--run-fg"},
+      {id:"graph",nom:"Graphique",groupe:"Suivi et raquettes",v:"--graph",role:"accent",def:"--lit"},
+      {id:"ok",nom:"Cordage en forme",groupe:"Suivi et raquettes",v:"--ok",role:"texte",def:"#6fcf97"},
+      {id:"danger",nom:"Cordage à refaire, messages d’erreur",groupe:"Suivi et raquettes",v:"--feint",role:"texte",encre:"--feint-ink"}],
+    derive: (c, F, o) => ({ "--ink2": o.lisible(o.mel(c.texte, c.doux, .4), F, 4.5), "--deco1": o.mel(c.carte, c.accent, .06),
+      // Une feinte trop proche de la zone allumée ne se verrait plus : on l'écarte
+      ...(o.ecart(c.zone, c.feinte) < 110 ? (x => ({ "--feinte": x, "--feinte-ink": o.encre(x) }))(o.mel(c.feinte, o.encre(c.terrain), .75)) : {}) }) });
+
   const msg = t => { $("buyMsg").textContent = t; };
 
   // ================= TERRAIN =================
@@ -1440,6 +1617,7 @@ input.num{width:90px}
   // ================= PANNEAUX =================
   function openSheet(id) { if (running && !paused && !manual) togglePause(); for (const s of ["programs", "premium", "colors", "rackets", "rkHelp"]) $(s).hidden = s !== id; }
   function closeSheets() { for (const s of ["programs", "premium", "colors", "rackets", "rkHelp"]) $(s).hidden = true; }
+  document.querySelectorAll("[data-couleurs]").forEach(b => b.addEventListener("click", () => Couleurs.ouvrir()));
   document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", closeSheets));
   $("proBtn").addEventListener("click", () => openPremium());
   $("progBtn").addEventListener("click", () => { renderPrograms(); openSheet("programs"); });
@@ -1572,7 +1750,7 @@ input.num{width:90px}
     $("colorRun").hidden = false;
     let prev = -1; cDone = 0;
     try {
-      for (const n of [3, 2, 1]) { cShowScreen("#05080f", "#fff", `<b class="cBig">${n}</b>`, "Touche pour arrêter"); cue([523]); await cWait(800, t); }
+      for (const n of [3, 2, 1]) { cShowScreen("var(--run,#05080f)", "var(--run-fg,#fff)", `<b class="cBig">${n}</b>`, "Touche pour arrêter"); cue([523]); await cWait(800, t); }
       for (let i = 0; i < col.moves; i++) {
         let k; do { k = col.sel[Math.floor(Math.random() * col.sel.length)]; } while (k === prev && col.sel.length > 1);
         prev = k; const p = CPAL[k];
@@ -1715,10 +1893,19 @@ input.num{width:90px}
   const rkGroupPos = r => { const g = rkGroup(rkAll(), r), i = g.findIndex(x => x.id === r.id); return { first: i <= 0, last: i === g.length - 1 }; };
   // Pastille de couleur de chaque raquette (r.color = nom ci-dessous ; absent = pas de pastille)
   const RK_COLORS = { rouge:"#e5484d", orange:"#f97316", jaune:"#fdc92a", vert:"#22c55e", bleu:"#3b82f6", violet:"#a855f7", rose:"#ec4899", blanc:"#f2f5ee", noir:"#111111" };
-  const rkDotHtml = c => RK_COLORS[c] ? `<i class="rkDot" style="background:${RK_COLORS[c]}"></i>` : '<i class="rkDot none"></i>';
+  // Couleur libre : r.color peut aussi être un code #rrggbb
+  const rkHex = c => RK_COLORS[c] || (/^#[0-9a-f]{6}$/.test(c || "") ? c : null);
+  const rkDotHtml = c => rkHex(c) ? `<i class="rkDot" style="background:${rkHex(c)}"></i>` : '<i class="rkDot none"></i>';
   const rkPalHtml = (cur, act) => Object.keys(RK_COLORS).concat("").map(c =>
-    `<button type="button" data-act="${act}" data-c="${c}" aria-pressed="${(cur || "") === c}" aria-label="${c || "Aucune pastille"}">${rkDotHtml(c)}</button>`).join("");
+    `<button type="button" data-act="${act}" data-c="${c}" aria-pressed="${(cur || "") === c}" aria-label="${c || "Aucune pastille"}">${rkDotHtml(c)}</button>`).join("") +
+    `<label class="rkLibre"><i class="rkDot" style="background:${rkHex(cur) && !RK_COLORS[cur] ? cur : "conic-gradient(#e5484d,#fdc92a,#22c55e,#3b82f6,#ec4899,#e5484d)"}"></i><input type="color" data-pick="${act}" value="${rkHex(cur) || "#852424"}" aria-label="Autre couleur de pastille"></label>`;
   const rkSetNewCol = c => { rkNewCol = c; $("rkColPick").innerHTML = rkPalHtml(c, "newcol"); };
+  $("rkColPick").addEventListener("change", e => { if (e.target.dataset.pick) rkSetNewCol(e.target.value.toLowerCase()); });
+  $("rkList").addEventListener("change", e => {
+    if (e.target.dataset.pick !== "setcol") return;
+    const id = e.target.closest("[data-id]")?.dataset.id, a = rkAll(), r = a.find(x => String(x.id) === id); if (!r) return;
+    r.color = e.target.value.toLowerCase(); rkPick = null; rkSave(a); renderRackets(); rkFocus(r.id, "color"); rkMsg(`${r.name} : pastille changée.`);
+  });
   $("rkColPick").addEventListener("click", e => { const b = e.target.closest("[data-c]"); if (b) { rkSetNewCol(b.dataset.c); $("rkColPick").querySelector(`[data-c="${b.dataset.c}"]`)?.focus(); } });
 
   function rkCard(r) {
@@ -1742,7 +1929,7 @@ input.num{width:90px}
         `<li><b>${dFr(x.d)}</b> · ${[x.str ? esc(x.str) : "", x.kg != null ? tensL(x) : "", x.price != null ? euros(x.price) : ""].filter(Boolean).join(" · ") || "—"}${x.brk ? ' · <span class="brk">après une casse</span>' : ""}${x.why ? `<br><span>Changement : ${esc(x.why)}</span>` : ""}${x.note ? `<br><span>${esc(x.note)}</span>` : ""}</li>`).join("")}</ul>
       <p>${plural(list.length, "cordage")} · ${plural(breaks, "casse")}</p>`;
     return `<article class="rk ${s.st}" data-id="${esc(String(r.id))}">
-      <div class="rkTop">${grip}<button type="button" class="rkColBtn" data-act="color" aria-expanded="${rkPick === r.id}" aria-label="${RK_COLORS[r.color] ? "Pastille " + r.color + " : changer la couleur" : "Choisir une pastille de couleur"}">${rkDotHtml(r.color)}</button>${head}</div>
+      <div class="rkTop">${grip}<button type="button" class="rkColBtn" data-act="color" aria-expanded="${rkPick === r.id}" aria-label="${rkHex(r.color) ? "Pastille " + (RK_COLORS[r.color] ? r.color : "personnalisée") + " : changer la couleur" : "Choisir une pastille de couleur"}">${rkDotHtml(r.color)}</button>${head}</div>
       ${rkPick === r.id ? `<div class="rkPal" role="group" aria-label="Couleur de la pastille">${rkPalHtml(r.color, "setcol")}</div>` : ""}
       <p class="rkStr">${strLine}</p>
       <div class="rkBar" role="progressbar" aria-label="Usure du cordage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(Math.min(1, s.p) * 100)}"><i style="width:${Math.min(100, s.p * 100).toFixed(0)}%"></i></div>
@@ -1841,7 +2028,7 @@ input.num{width:90px}
     if (isNew) {
       if (!premium && a.length >= 1) return openPremium(RK_PRO_TXT);
       id = "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-      a.push({ id, name: name.slice(0, 40), target: Math.round(tg), sessions: 0, list: [entry], ...(RK_COLORS[rkNewCol] ? { color: rkNewCol } : {}) });
+      a.push({ id, name: name.slice(0, 40), target: Math.round(tg), sessions: 0, list: [entry], ...(rkHex(rkNewCol) ? { color: rkNewCol } : {}) });
     } else {
       id = r.id;
       r.list = (Array.isArray(r.list) ? r.list : []).concat(entry).sort((x, y) => x.d < y.d ? -1 : x.d > y.d ? 1 : 0);
