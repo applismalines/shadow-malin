@@ -268,7 +268,6 @@ input.rkNameIn[type=text]{flex:1;min-width:0;width:100%;box-sizing:border-box;mi
 input.rkNameIn[type=text]:focus{background:var(--panel-2);border-bottom-style:solid;border-bottom-color:var(--lit);outline:none}
 input.rkNameIn[type=text]:focus-visible{outline:2px solid var(--lit);outline-offset:2px}
 .rkChevBtn{flex:none;width:44px;height:44px;margin-right:-8px;padding:0;border:0;background:none;color:var(--muted);font-size:18px}
-.sheet .rk p.rkWarn{color:var(--feint)}
 .rkHist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .rkHist li{background:var(--panel-2);border-radius:8px;padding:8px 10px;line-height:1.4;font-size:14px}
 .rkHist li span{color:var(--muted)}
@@ -700,7 +699,8 @@ input.num{width:90px}
       <li><i>›</i><b>Recordée</b><span>Ta raquette revient du cordeur&nbsp;: note le nouveau cordage. Le compteur repart à 0. Coche «&nbsp;Recordée après une casse&nbsp;» si c'est le cas&nbsp;: l'historique compte les casses.</span></li>
       <li><i>›</i><b>Fiche cordeur</b><span>Envoie au cordeur (message, mail…) la corde et la tension de ta raquette, montants et travers, en kg et en lbs.</span></li>
       <li><i>›</i><b>Historique</b><span>Tous les cordages de la raquette, avec prix, notes et casses.</span></li>
-      <li><i>›</i><b>Supprimer</b><span>Touche deux fois («&nbsp;Supprimer&nbsp;» puis «&nbsp;Confirmer&nbsp;»)&nbsp;: la raquette et son historique sont effacés.</span></li>
+      <li><i>›</i><b>Supprimer</b><span>Efface la raquette et son historique. En cas d'erreur, touche «&nbsp;Annuler&nbsp;» en bas de l'écran.</span></li>
+      <li><i>←</i><b>Glisser pour supprimer</b><span>Carte repliée&nbsp;: glisse-la vers la gauche jusqu'au rouge, puis lâche. «&nbsp;Annuler&nbsp;» reste affiché au moins 20&nbsp;secondes en bas de l'écran.</span></li>
     </ul>
 
     <h3>5. Couleur de la pastille</h3>
@@ -834,6 +834,52 @@ input.num{width:90px}
 <div id="colorRun" hidden></div>
 
 <script>
+/* ===== Glisser pour supprimer : module commun aux Applis Malines =====
+   Ligne tirée vers la gauche : suppression, avec « Annuler ». Les boutons Supprimer passent aussi par proposer().
+   « Annuler » reste au moins 20 s, puis part au toucher suivant ; r.fragile : part dès que perime() signale un autre changement.
+   lignes : { sélecteur: ligne => ({ texte, annuler }) } ; la fonction supprime et dit comment remettre. */
+const Glisser=(()=>{
+  let O=null,g=null,barre=null,minuteur=0,mur=false,fragile=false,fait=0;
+  const seuil=()=>Math.min(140,g.l.offsetWidth*.4);
+  const poser=v=>{const w=-v;g.dx=v;g.l.style.transform=v?`translateX(${v}px)`:'';g.l.style.clipPath=v?`inset(0 ${v}px 0 ${w}px)`:'';g.fond.style.width=w+'px';g.fond.classList.toggle('pret',w>=seuil())};
+  const ranger=(l,fond)=>{fond.remove();l.classList.remove('gls');l.style.transform=l.style.clipPath=l.style.transition=''};
+  const lacher=()=>{const x=g;g=null;if(x&&x.sens)ranger(x.l,x.fond);return x};
+  const fermer=()=>{clearTimeout(minuteur);if(barre)barre.remove();barre=null;mur=fragile=false};
+  const perime=()=>{if(fragile)fermer()};
+  function proposer(r){fermer();if(!r)return;fragile=!!r.fragile;fait=Date.now();barre=document.createElement('div');barre.className='gls-barre';barre.setAttribute('role','status');
+    const t=document.createElement('span'),b=document.createElement('button');t.textContent=r.texte;b.type='button';b.textContent='Annuler';
+    
+    // Au lever du doigt : juste après un glissé, Android peut avaler le clic
+    const oui=()=>{if(b.isConnected){fermer();r.annuler()}};b.addEventListener('click',oui);b.addEventListener('pointerup',e=>{if(e.button)return;avaler();oui()});barre.append(t,b);
+    const m=O.menu&&document.querySelector(O.menu);barre.style.setProperty('--h',(m?m.offsetHeight:0)+'px');
+    document.body.append(barre);minuteur=setTimeout(()=>{mur=true},20000)}
+  const avaler=()=>{const s=e=>{e.preventDefault();e.stopImmediatePropagation()};document.addEventListener('click',s,true);setTimeout(()=>document.removeEventListener('click',s,true),60)};
+  function init(o){O=o;const sel=Object.keys(o.lignes).join(','),u=o.ui,st=document.createElement('style');
+    st.textContent=`${sel}{touch-action:pan-y}
+.gls{position:relative;transition:none;user-select:none;-webkit-user-select:none}
+.gls-fond{position:absolute;top:0;bottom:0;left:100%;display:flex;align-items:center;justify-content:flex-end;overflow:hidden;box-sizing:border-box;border-radius:8px;background:var(${u.carte});color:var(${u.texte});font-weight:700;font-size:15px;white-space:nowrap}
+.gls-fond>span{flex:none;padding:0 14px}.gls-fond.pret{background:#b3261e;color:#fff}
+.gls-barre{position:fixed;z-index:55;left:12px;right:12px;bottom:calc(12px + var(--h,0px) + env(safe-area-inset-bottom,0px));max-width:480px;margin:0 auto;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:6px 6px 6px 16px;border-radius:12px;background:var(${u.texte});color:var(${u.fond});font-size:16px;line-height:1.3;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+.gls-barre span{flex:1;min-width:0;overflow-wrap:anywhere}
+.gls-barre button{flex:none;min-height:48px;padding:0 16px;border:1px solid var(${u.fond});border-radius:8px;background:none;color:var(${u.fond});font:inherit;font-weight:700;cursor:pointer}`;
+    document.head.append(st);
+    document.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;lacher();const c=e.target;if(mur&&!barre.contains(c))fermer();
+      if(e.button||!c.closest||(o.sauf&&c.closest(o.sauf))||c===document.activeElement&&c.matches('input')||(e.pointerType==='mouse'&&c.matches('input')))return;
+      const l=c.closest(sel);if(l)g={l,id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,sens:false,agir:o.lignes[Object.keys(o.lignes).find(s=>l.matches(s))]}});
+    document.addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;if(!g.l.isConnected){g=null;return}
+      const x=e.clientX-g.x,y=e.clientY-g.y;
+      if(!g.sens){if(Math.hypot(x,y)<10)return;if(x>0||Math.abs(x)<=Math.abs(y)){g=null;return}
+        g.sens=true;g.l.classList.add('gls');g.l.style.transition='none';g.fond=document.createElement('div');g.fond.className='gls-fond';g.fond.setAttribute('aria-hidden','true');g.fond.innerHTML='<span>Supprimer</span>';g.l.append(g.fond);
+        try{g.l.setPointerCapture(g.id)}catch(err){}}
+      poser(Math.min(0,x))});
+    document.addEventListener('pointerup',e=>{if(!g||e.pointerId!==g.id)return;const oui=g.sens&&g.l.isConnected&&-g.dx>=seuil();if(g.sens)avaler();
+      const x=lacher();if(oui){const r=x.agir(x.l);if(r)proposer(r)}});
+    // Double toucher : la ligne suivante arrive sous le doigt, elle ne doit pas partir aussi
+    document.addEventListener('click',e=>{if(barre&&Date.now()-fait<600&&!barre.contains(e.target)){e.preventDefault();e.stopImmediatePropagation()}},true);
+    document.addEventListener('pointercancel',e=>{if(g&&e.pointerId===g.id)lacher()})}
+  return{init,proposer,perime,fermer};
+})();
+
 /* ===== Couleurs de l'appli : module commun aux Applis Malines (règle du 24/12/2026 : tout est personnalisable) =====
    Chaque appli décrit ses éléments (variable CSS, rôle). On enregistre les choix bruts ; à l'affichage, une couleur qui rendrait
    le texte illisible est rapprochée du noir ou du blanc. Sans aucun choix, rien n'est touché : l'appli garde ses couleurs d'origine. */
@@ -1022,6 +1068,24 @@ const Couleurs=(()=>{
     return false;
   }
   function setPremium(v) { unlocked = v; store.set("shadowPremium", v); refreshPremium(); }
+  // ================= GLISSER POUR SUPPRIMER =================
+  Glisser.init({ ui: { fond:"--bg", carte:"--panel-2", texte:"--ink" }, sauf: ".rkGrip", lignes: {
+    "#rkList .rk.compact": l => rkRemove(l.dataset.id),
+    ".mineRow": l => mineRemove(+l.querySelector("[data-del]").dataset.del) } });
+  function rkRemove(id) {
+      const a = rkAll(), i = a.findIndex(x => String(x.id) === id), r = a[i]; if (!r) return null;
+      a.splice(i, 1); rkSave(a); rkOpen.delete(r.id); renderRackets(); rkMsg("");
+      return { texte: `${r.name} supprimée`, annuler: () => {
+        const b = rkAll(); if (b.some(x => x.id === r.id)) return;
+        if (!isPro() && b.length) { rkMsg("Version gratuite : 1 raquette. Supprime la nouvelle pour remettre l'ancienne."); return; }
+        b.splice(i, 0, r); rkSave(b); renderRackets(); rkMsg(`${r.name} : remise dans la liste.`); } };
+  }
+  function mineRemove(i) {
+      const a = store.get("shadowMine", []), m = a[i]; if (!m) return null;
+      a.splice(i, 1); store.set("shadowMine", a); renderPrograms();
+      return { texte: `${m.name} supprimée`, annuler: () => { const b = store.get("shadowMine", []); b.splice(i, 0, m); store.set("shadowMine", b); renderPrograms(); } };
+  }
+
   // ================= COULEURS DE L'INTERFACE =================
   Couleurs.init({ lire: () => store.get("shadowCouleurs", {}), ecrire: v => store.set("shadowCouleurs", v), estPro: () => isPro(),
     ui: { fond:"--bg", carte:"--panel", trait:"--edge", texte:"--ink", doux:"--muted", bouton:"--btn", boutonDef:"--lit", boutonEncre:"--btn-ink", encreDef:"var(--lit-ink)" },
@@ -1535,6 +1599,7 @@ const Couleurs=(()=>{
   document.addEventListener("visibilitychange", () => { if (running && document.visibilityState === "visible") keepAwake(); });
 
   function start() {
+    Glisser.fermer();
     try { actx().resume(); } catch (e) {}
     try { document.documentElement.requestFullscreen?.().catch(() => {}); } catch (e) {}
     keepAwake();
@@ -1792,7 +1857,7 @@ const Couleurs=(()=>{
   const RK_KEY = "shadowRackets", KG_LBS = 2.2046, RK_TARGET = 50;
   const RK_PRO_TXT = "Plusieurs raquettes ? Suis-les toutes avec la version Pro.";
   const rkAll = () => { const a = store.get(RK_KEY, []); return Array.isArray(a) ? a : []; };
-  const rkSave = a => { store.set(RK_KEY, a); rkDot(); };
+  const rkSave = a => { Glisser.perime(); store.set(RK_KEY, a); rkDot(); };
   let rkUnit = store.get("shadowUnit", "kg") === "lbs" ? "lbs" : "kg";
   const pad2 = n => String(n).padStart(2, "0");
   const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; };
@@ -1883,7 +1948,7 @@ const Couleurs=(()=>{
   }
   const rkMsg = t => { $("rkMsg").textContent = t || ""; };
   const rkOpen = new Set();
-  let rkDel = null, rkEdit = null, rkPick = null, rkNewCol = "";
+  let rkEdit = null, rkPick = null, rkNewCol = "";
   // Cartes repliées par défaut (dépliées : rkExp) ; une raquette seule est toujours dépliée.
   // Ordre : favorites (r.fav) d'abord, puis l'ordre du tableau, que « Monter / Descendre » modifie.
   const rkExp = new Set();
@@ -1912,7 +1977,7 @@ const Couleurs=(()=>{
     const s = rkState(r), l = s.l, n = r.sessions || 0;
     const strLine = l ? [l.str ? esc(l.str) : "Cordage non précisé", l.kg != null ? tensL(l) : "", dFr(l.d)].filter(Boolean).join(" · ") : "Pas encore de cordage noté";
     const list = Array.isArray(r.list) ? r.list : [], breaks = list.filter(x => x.brk).length;
-    const open = rkOpen.has(r.id), del = rkDel === r.id, exp = rkIsExp(r.id);
+    const open = rkOpen.has(r.id), exp = rkIsExp(r.id);
     const pos = rkGroupPos(r);
     const sub = `<span class="rkSub"><span class="pill ${s.st}">${ST_TXT[s.st]}</span>${exp ? "" : `${n} / ${s.target} séances`}</span>`;
     const grip = rkAll().length > 1 ? `<button type="button" class="rkGrip" data-act="grip" aria-label="Déplacer ${esc(r.name)} : glisse vers le haut ou le bas (flèches du clavier aussi)">⠿</button>` : "";
@@ -1939,14 +2004,13 @@ const Couleurs=(()=>{
         <button type="button" data-act="restring">Recordée</button>
         <button type="button" data-act="sheet">Fiche cordeur</button>
         <button type="button" data-act="hist" aria-expanded="${open}">Historique</button>
-        <button type="button" data-act="del" class="ghost${del ? " warn" : ""}">${del ? "Confirmer" : "Supprimer"}</button>
+        <button type="button" data-act="del" class="ghost">Supprimer</button>
       </div>
       <div class="rkOrder">
         <button type="button" data-act="fav" aria-pressed="${!!r.fav}">${r.fav ? "★ Favorite" : "☆ Favorite"}</button>
         <button type="button" data-act="up" aria-label="Monter ${esc(r.name)} dans la liste"${pos.first ? " disabled" : ""}>↑ Monter</button>
         <button type="button" data-act="down" aria-label="Descendre ${esc(r.name)} dans la liste"${pos.last ? " disabled" : ""}>↓ Descendre</button>
       </div>
-      ${del ? '<p class="rkWarn">Touche encore « Confirmer » pour supprimer cette raquette et tout son historique.</p>' : ""}
       ${hist}
     </article>`;
   }
@@ -2024,7 +2088,7 @@ const Couleurs=(()=>{
     const kgR = kg == null ? null : Math.round(kg * 1000) / 1000;
     const entry = { d, str: $("rkStr").value.trim(), kg: kgR, ...(kgX != null && kgX !== kgR ? { kgX } : {}),
       price: price == null ? null : Math.round(price * 100) / 100, note: $("rkNoteIn").value.trim(), why: $("rkWhyField").hidden ? "" : $("rkWhy").value.trim(), brk: !isNew && $("rkBrk").checked };
-    let id;
+    let id; const prec = isNew ? null : JSON.stringify(r);
     if (isNew) {
       if (!premium && a.length >= 1) return openPremium(RK_PRO_TXT);
       id = "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -2038,6 +2102,8 @@ const Couleurs=(()=>{
     rkSave(a); renderRackets();
     rkMsg(isNew ? "Raquette ajoutée. Touche « +1 séance » après chaque séance de jeu." : "Recordage noté : compteur remis à 0.");
     rkFocus(id, "plus");
+    if (prec) Glisser.proposer({ texte: `Recordage de ${r.name} noté`, fragile: true, annuler: () => {
+      rkSave(rkAll().map(x => x.id === id ? JSON.parse(prec) : x)); renderRackets(); rkMsg("Recordage annulé : compteur et cordage remis comme avant."); } });
   });
 
   async function rkShare(r) {
@@ -2061,10 +2127,10 @@ const Couleurs=(()=>{
   const rkHelpClose = () => { openSheet("rackets"); $("rkHelpBtn").focus(); };
   $("rkHelpBack").addEventListener("click", rkHelpClose);
   $("rkHelpDone").addEventListener("click", rkHelpClose);
-  $("rkBtn").addEventListener("click", () => { rkDel = null; rkMsg(""); $("rkMonths").value = rkMonths(); renderRackets(); openSheet("rackets"); });
+  $("rkBtn").addEventListener("click", () => { rkMsg(""); $("rkMonths").value = rkMonths(); renderRackets(); openSheet("rackets"); });
   $("rkAdd").addEventListener("click", () => {
     if (!premium && rkAll().length >= 1) return openPremium(RK_PRO_TXT);
-    rkDel = null; rkForm("new");
+    rkForm("new");
   });
   function rkMove(id, dir, focusAct) {
     const a = rkAll(), r = a.find(x => x.id === id); if (!r) return;
@@ -2136,7 +2202,6 @@ const Couleurs=(()=>{
     const b = e.target.closest("[data-act]"); if (!b) return;
     const a = rkAll(), id = b.closest("[data-id]").dataset.id, r = a.find(x => x.id === id); if (!r) return;
     const act = b.dataset.act;
-    if (act !== "del") rkDel = null;
     if (act !== "color" && act !== "setcol") rkPick = null;
     rkMsg("");
     if (act === "plus" || act === "minus") {
@@ -2162,10 +2227,7 @@ const Couleurs=(()=>{
     }
     else if (act === "hist") { rkOpen.has(id) ? rkOpen.delete(id) : rkOpen.add(id); renderRackets(); rkFocus(id, "hist"); }
     else if (act === "del") {
-      if (rkDel !== id) { rkDel = id; renderRackets(); rkFocus(id, "del"); return; }
-      rkDel = null; rkOpen.delete(id);
-      rkSave(a.filter(x => x.id !== id)); renderRackets();
-      rkMsg(`${r.name} supprimée.`); $("rkAdd").focus();
+      Glisser.proposer(rkRemove(String(id))); $("rkAdd").focus({ preventScroll: true });
     }
   });
 
@@ -2213,7 +2275,7 @@ const Couleurs=(()=>{
     const mine = store.get("shadowMine", []);
     const l = e.target.closest("[data-load]"), d = e.target.closest("[data-del]");
     if (l) { const m = mine[+l.dataset.load]; cfg = { ...cfg, ...m.cfg, progName:m.name, prog:"perso" }; save(); draw(); refreshHome(); closeSheets(); }
-    if (d) { mine.splice(+d.dataset.del, 1); store.set("shadowMine", mine); renderPrograms(); }
+    if (d) Glisser.proposer(mineRemove(+d.dataset.del));
   });
   $("saveBtn").addEventListener("click", () => {
     if (!premium) return openPremium();
@@ -2267,7 +2329,9 @@ const Couleurs=(()=>{
   }
   $("clearHist").addEventListener("click", () => {
     if (!clearArmed) { clearArmed = true; $("clearConfirm").hidden = false; return; }
-    store.set("shadowHistory", []); renderHistory(); refreshHome(); syncNotifData();
+    const avant = store.get("shadowHistory", []), voir = () => { renderHistory(); refreshHome(); syncNotifData(); };
+    store.set("shadowHistory", []); voir();
+    if (avant.length) Glisser.proposer({ texte: "Historique effacé", annuler: () => { store.set("shadowHistory", avant.concat(store.get("shadowHistory", [])).slice(-500)); voir(); } });
   });
 
   // Réglages
